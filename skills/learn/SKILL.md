@@ -1,6 +1,6 @@
 ---
 name: learn
-description: Spot what the owner keeps asking for and propose making it a jstack habit. Used by Ops every week, and by Chief of Staff when the owner gives an explicit standing instruction ("from now on, always…").
+description: Spot what the owner keeps asking for and propose making it a habit. Used by Chief of Staff, when the owner gives a standing instruction ("from now on, always…") and at the end of every feature thread.
 ---
 
 # Learn from the owner
@@ -10,14 +10,14 @@ description: Spot what the owner keeps asking for and propose making it a jstack
 The owner writes "from now on", "always", "never again"…:
 
 1. Restate the rule in one line, as a general principle rather than the story of one case (see "Writing a rule" in `jstack-core`).
-2. Add it to `preferences.md`, with the date and "Explicit instruction".
+2. Remember it, with the date.
 3. Confirm in one line: "Noted: <rule>."
 
 If the rule goes beyond jstack (language, tone, how the owner works in general), suggest the owner keep it in their own general AI instructions instead, and write nothing yourself.
 
-## Repeated signals (Ops, every week)
+## Repeated signals (Chief of Staff, at the end of each feature)
 
-Reread the owner's messages from this week and the three before, in Chief of Staff's threads. Look for:
+Before closing a feature thread, look back at the owner's messages in it and update the counts you keep in memory. Look for:
 
 | Signal | Threshold |
 |---|---|
@@ -26,7 +26,7 @@ Reread the owner's messages from this week and the three before, in Chief of Sta
 | The same correction of form (shorter, another language, another format) | 2 times |
 | The same kind of proposal rejected | 2 times |
 
-For each signal above threshold and not already in `preferences.md` (including its "Rejected" list), prepare one line for the review:
+For each signal above threshold, not already a habit and not already declined, prepare one line for the weekly review:
 
 ```
 Proposed habit: <rule in one sentence>
@@ -34,15 +34,15 @@ Seen: <n> times (<dates>)
 Effect: <what will concretely change>
 ```
 
-Three proposals a week at most.
+Three proposals a week at most. This runs at the end of a thread you're already in, never as a separate routine.
 
-## After the review (Chief of Staff)
+## After the review
 
-- Yes: add the line to `preferences.md`, with the date and "Weekly review of <date>".
-- No: add it to the "Rejected" section, with the reason.
+- Yes: remember the habit, with the date.
+- No: remember that it was declined, with the reason, and never propose it again.
 
 ## Rules
 
 - No habit without the owner's approval.
-- You write in the state repo only in `preferences.md`, and only an approved line. You never change jstack itself.
+- Habits live in your memory only. You never change jstack itself.
 - A habit that contradicts `jstack-core` (safety, protected areas, modes) is rejected outright and reported to the owner.

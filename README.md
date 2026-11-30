@@ -4,7 +4,7 @@
 
 jstack is a team of six AI agents for software projects. You write "add notifications to my-app". The team asks a few questions once, then plans, tests, codes, reviews, merges and deploys on its own. It comes back only to ask something it can't decide, or to show you the result.
 
-It is a set of plain Markdown files (agent instructions, [SKILL.md](https://agentskills.io) skills, routines, a registry) and works with any agent engine that provides a handful of basics. It names no engine and no model.
+It is a set of plain Markdown files (agent instructions, [SKILL.md](https://agentskills.io) skills, routines) and works with any agent engine that provides a handful of basics. It names no engine and no model, and adds no files or repos of its own: work lives in GitHub, project facts in each repo's `AGENTS.md`, and what's personal in your agents' memory.
 
 > **Status: v0.1, a design.** Every rule here comes from published practice, but this exact setup hasn't been run end to end yet. Expect to adjust it in your first week.
 
@@ -85,7 +85,7 @@ jstack leaves no trace of itself in any repo: standard branch names, Conventiona
 - **React**: outages, production errors, red CI on `main` and dependency updates become tickets or fixes.
 - **Maintain**: one nightly task per project (flaky tests, dead code, old TODOs), at most one PR.
 - **Propose**: at most three ideas a week, each with evidence, at the weekly review. Nothing is built without your yes.
-- **Learn**: what you keep asking for becomes a habit in `preferences.md`, once you approve it.
+- **Learn**: what you keep asking for becomes a habit Chief of Staff remembers, once you approve it.
 - **Watch its own cost**: routines run on Ops, never on the agent you chat with; every run checks for changes before waking a model; every routine gets a weekly receipt, and routines you wouldn't miss get cut.
 
 ## Requirements
@@ -131,27 +131,32 @@ jstack is installed like any skill pack: you clone it, you don't fork it. Everyt
    ```
 
 3. Chief of Staff runs `jstack-setup`:
-   - it creates a private **state repo** (`jstack-state`) for your registry and preferences;
    - it asks five personalization questions, each with a default: language, weekly review time, working hours, default autonomy, quota alerts;
    - it checks what it can and asks you, one step at a time, for the rest (creating the GitHub App first);
    - it reads your GitHub and proposes up to three places to start.
 4. Send your first sentence.
 
-To update: `git pull`. Your state repo is never touched by an update.
+To update: `git pull`. Your settings and habits live in your agents' memory, so an update never touches them. Changing engine? Ask Chief of Staff and Ops to export what they remember.
 
 ## Repository layout
 
 ```
-jstack/                  shared, read-only for agents, updated with git pull
+jstack/
 ├── agents/              one instruction file per agent
 ├── routines/            dispatcher, weekly review, nightly maintenance
-├── skills/              one SKILL.md folder per skill
-└── templates/           projects.md and preferences.md, copied into your state repo by setup
-
-jstack-state/            private, created by setup, yours alone
-├── projects.md          registry: setup checklist, settings, one entry per project
-└── preferences.md       your settings and the habits jstack learned from you
+└── skills/              one SKILL.md folder per skill
 ```
+
+Where everything else lives:
+
+| What | Where |
+|---|---|
+| Tickets, claims, progress | GitHub issues, assignees, labels, PRs |
+| Project facts (commands, code areas, protected areas, URLs) | Each project's `AGENTS.md` |
+| A project's autonomy level | The repo's auto-merge setting |
+| Your settings, habits, rejected ideas | Chief of Staff's memory |
+| Routine history, quotas, repeated review findings | Ops's memory |
+| Metrics | Computed from GitHub when needed |
 
 | Skill | Used by |
 |---|---|

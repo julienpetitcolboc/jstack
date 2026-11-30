@@ -38,4 +38,4 @@ Labels: `type: …`, `priority: …`, and:
 
 - A ticket without acceptance criteria doesn't exist: the dispatcher will refuse it.
 - A ticket touching a protected area says so under "Area".
-- Team project: only create sub-issues if that's the team's practice. Otherwise, keep the slicing in the registry.
+- Team project: only create sub-issues if that's the team's practice. Otherwise, keep the slicing in your memory and pass each slice through a handoff.

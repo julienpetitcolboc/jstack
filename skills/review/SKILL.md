@@ -43,6 +43,6 @@ Possible fix: <one line>.
 
 ## After
 
-If you make a finding already made on an earlier PR of the same project, add it to the "Repeated findings" list in the registry. Ops will propose turning it into a lint rule or a test.
+Remember your findings per project. When you make one you already made on an earlier PR of the same project, tell Ops. Ops will propose turning it into a lint rule or a test.
 
 Team project: your findings go to the Junior Developer locally, never as a public comment.

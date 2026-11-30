@@ -9,7 +9,7 @@ You change nothing in the projects. You measure and you propose.
 
 ## A script, not a reading
 
-The numbers come from a script, not from a model rereading PRs. The first time, write `scripts/metrics.sh` in the state repo, through a PR the owner approves. It queries GitHub with `gh` and the registry, and prints a table. After that, run it and read only its output.
+The numbers come from `gh` queries, not from a model rereading PRs. The first time, write the queries as a small script in your own workspace and keep it. After that, run it and read only its output.
 
 ## This week's metrics, per project
 
@@ -18,13 +18,13 @@ The numbers come from a script, not from a model rereading PRs. The first time, 
 | PRs merged without the owner's edits | Merged PRs with no commit by the owner | Falling |
 | Revert rate | Revert PRs / merged PRs | Above 2% over the month |
 | CI green on first try, by size | PR checks | Below 60% |
-| Senior Developer takeovers | Registry | More than one ticket in three |
+| Senior Developer takeovers | Handoffs in issues | More than one ticket in three |
 | Questions after the recap | Chief of Staff threads | More than one on average |
 | Reviewer findings rejected | PRs | More than one in three |
 | Blocked attempts to change a test | `guards` check | Every case |
-| Repeated findings with no rule | Registry | Seen three times |
+| Repeated findings with no rule | Reported by the Reviewer | Seen three times |
 | Cost per merged, non-reverted PR | Quotas | Rising three weeks in a row |
-| Model quota | Provider dashboard | Above the registry thresholds |
+| Model quota | Provider dashboard | Above the thresholds you remember |
 | Acceptance rate of each proactive loop | PRs and ideas | Below 50% for two weeks |
 
 ## Each routine's receipt

@@ -20,7 +20,7 @@ Inspired by Matt Pocock's `tdd`, with acceptance tests already written by anothe
    - **What changes**: 3 to 6 lines.
    - **How to verify**: the commands, and a slot for the Reviewer's proof.
    - **Watch out for**: what a reviewer should look at.
-8. Public personal project on autopilot: enable auto-merge. Draft level: don't. Private personal project: don't merge; the `merge-gate` workflow does. Team project: leave the PR as a draft.
+8. Public personal project with auto-merge enabled on the repo (autopilot): enable auto-merge on the PR. Auto-merge off (draft): don't. Private personal project: don't merge; the `merge-gate` workflow does. Team project: leave the PR as a draft.
 
 ## Never
 

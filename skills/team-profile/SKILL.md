@@ -1,6 +1,6 @@
 ---
 name: team-profile
-description: Record a team project's conventions, read-only, into the jstack registry. Used by the Project Bootstrapper. Never writes to the team's repo.
+description: Read a team project's conventions, read-only, and summarise them for the other agents. Used by the Project Bootstrapper. Never writes to the team's repo.
 ---
 
 # Team profile
@@ -15,23 +15,23 @@ description: Record a team project's conventions, read-only, into the jstack reg
 - CI: jobs, commands, required checks.
 - Who reviews what (`CODEOWNERS`, review habits).
 
-## What you write
+## What you produce
 
-The project's entry in `projects.md`, mode `team`:
+A short profile, in your memory and in the handoff to whoever works on that repo next:
 
 ```
-## Project Y
-- Mode: team
+Project Y (team)
 - Repo: org/project-y
 - Branches: <recorded convention>
 - Commits: <recorded style, language>
 - PRs: <template, language, usual size>
-- "Ready" label: none, we take issues assigned to the owner
 - Commands: install, lint, test, build
 - Code areas: …
 - Sensitive areas: …
 - Usual reviewers: …
 ```
+
+Conventions change: refresh the profile from the repo whenever it's older than a few weeks, rather than trusting memory.
 
 ## Rules
 

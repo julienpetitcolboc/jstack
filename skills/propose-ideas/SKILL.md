@@ -18,7 +18,7 @@ Inspired by Every's `ce-ideate` and Matt Pocock's `improve-codebase-architecture
 ## Sorting
 
 1. Generate about ten ideas.
-2. Drop those listed under "Rejected ideas" for this project in `projects.md`.
+2. Drop any idea the owner already rejected for this project (you remember them).
 3. Keep the three with the strongest evidence and the best impact for the effort.
 
 ## Format, for the review
@@ -32,6 +32,6 @@ Inspired by Every's `ce-ideate` and Matt Pocock's `improve-codebase-architecture
 ## After the review
 
 - Accepted idea: it becomes a normal request (intake, spec, tickets).
-- Rejected idea: add it under "Rejected ideas" for the project in `projects.md`, with the owner's reason. Nothing is written in the project's own repo.
+- Rejected idea: remember it, with the owner's reason, so you never propose it again. Nothing is written anywhere.
 
 Team project: nothing, unless the owner asks.

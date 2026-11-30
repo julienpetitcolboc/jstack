@@ -23,7 +23,7 @@ Stack, package manager, test, lint and build commands, current deployment, folde
 | `.github/pull_request_template.md` | Why, What changes, How to verify, Watch out for. |
 | `.github/ISSUE_TEMPLATE/` | Feature, bug. |
 | `CODEOWNERS` | The owner for protected areas, `AGENTS.md`, `.github/`, the test config. |
-| `AGENTS.md` | Under 100 lines: commands, structure, conventions, code areas, protected areas. The owner reviews it. |
+| `AGENTS.md` | Under 100 lines: commands, structure, conventions, code areas, protected areas, preview and production URLs. The owner reviews it. This is where every agent reads the project's facts. |
 | `CONTRIBUTING.md` | Branches, commits, labels, how a PR goes. |
 | `renovate.json` | Auto-merge minor updates after 14 days and green CI. |
 | `tests/acceptance/` | Empty folder with a one-line README. |
@@ -39,7 +39,7 @@ Prepare the exact list of `gh api` calls and present it at the approval step.
 **Public repo:**
 
 - protection rule on `main`: PR required, one approval, code owner review, required checks (`ci`, `guards`, `review`), no force push, administrators included;
-- auto-merge enabled on the repo.
+- auto-merge enabled on the repo (autopilot level; leave it off for draft).
 
 **Private, low-stakes repo** (GitHub Free doesn't enforce protection there):
 
@@ -50,13 +50,13 @@ Prepare the exact list of `gh api` calls and present it at the approval step.
 **In both cases:**
 
 - the jstack GitHub App installed, with no bypass rights;
-- automatic deployment of `main` and a preview per PR on the project's deploy platform, recorded in the registry.
+- automatic deployment of `main` and a preview per PR on the project's deploy platform, with both URLs written in `AGENTS.md`.
 
 Apply nothing before the owner's explicit approval. Then verify: a direct push to `main` must be refused.
 
-## 4. The registry
+## 4. Check
 
-Add or update the project's entry in `projects.md`: mode `personal`, visibility, level, commands, code areas, protected areas, preview and production URLs.
+The project is ready when `AGENTS.md` holds its facts, CI and the guards run, and protection (or the merge gate) is active. Nothing is recorded anywhere else.
 
 ## New project
 

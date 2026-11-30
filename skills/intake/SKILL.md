@@ -9,9 +9,9 @@ Inspired by Matt Pocock's `grill-with-docs`, with one difference: all questions 
 
 ## Before asking anything
 
-1. Find the project in `projects.md`. Missing or not ready: propose the Project Bootstrapper and stop.
+1. Find the repo among the owner's repos and the repos they contribute to. Personal project without an `AGENTS.md` and CI: propose the Project Bootstrapper and stop.
 2. Read `AGENTS.md`, the README, the relevant code, open issues and the project's past decisions.
-3. List what is still unknown. Strike out whatever the code, the docs, a convention or a default answer in `preferences.md` already settles. Never ask what you can read. A default answer you used appears in the recap, so the owner can change it.
+3. List what is still unknown. Strike out whatever the code, the docs, a convention or a default answer you remember for this project already settles. Never ask what you can read. A default answer you used appears in the recap, so the owner can change it.
 
 ## The questions
 

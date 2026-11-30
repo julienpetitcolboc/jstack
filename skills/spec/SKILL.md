@@ -10,7 +10,7 @@ A short spec with checkable criteria. Prose quality doesn't change defect rates;
 ## Where
 
 - Personal project: a parent issue, labels `type: feature` and `priority: …`.
-- Team project: follow the team's issue template. If the team wouldn't expect an issue from the owner for this work, keep the spec in the registry and work from the issue assigned to them.
+- Team project: follow the team's issue template. If the team wouldn't expect an issue from the owner for this work, keep the spec in your memory and in the handoff, and work from the issue assigned to them.
 
 ## Content (one screen at most)
 

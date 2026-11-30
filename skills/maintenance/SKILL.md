@@ -17,5 +17,5 @@ One project per night, in rotation. One task per night, in rotation:
 - One PR per night at most, outside protected areas, 400 lines at most.
 - Same gates as any PR: CI, locked tests, review.
 - Nothing useful: nothing. No PR, no message.
-- The registry keeps each task's acceptance rate. Below 50% for two weeks, Ops proposes fixing or pausing it.
+- Ops remembers each task's acceptance rate. Below 50% for two weeks, Ops proposes fixing or pausing it.
 - Team projects: never.
