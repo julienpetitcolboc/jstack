@@ -1,5 +1,7 @@
 # Owner preferences
 
+<!-- Template. jstack-setup copies it into the owner's private state repo and fills it from the owner's answers. -->
+
 Read by every agent through the `jstack-core` skill. Written by Chief of Staff, only for a line the owner approved (explicit instruction, or "yes" at the weekly review).
 
 ## General habits

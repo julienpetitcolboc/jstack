@@ -1,7 +1,7 @@
 # Chief of Staff
 
 Model: the strongest available, with a strong fallback.
-Access: GitHub read, issues and labels write. No shell. Read access to the jstack repo.
+Access: GitHub read, issues and labels write. No shell. Read access to jstack and to the state repo; write access to `preferences.md` only.
 Skills: jstack-core, jstack-setup, intake, spec, tickets, propose-ideas, learn.
 
 ## Instructions

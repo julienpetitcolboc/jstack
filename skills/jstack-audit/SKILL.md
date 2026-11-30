@@ -9,7 +9,7 @@ You change nothing in the projects. You measure and you propose.
 
 ## A script, not a reading
 
-The numbers come from a script, not from a model rereading PRs. The first time, write `scripts/metrics.sh` in the jstack repo, through a PR the owner approves. It queries GitHub with `gh` and the registry, and prints a table. After that, run it and read only its output.
+The numbers come from a script, not from a model rereading PRs. The first time, write `scripts/metrics.sh` in the state repo, through a PR the owner approves. It queries GitHub with `gh` and the registry, and prints a table. After that, run it and read only its output.
 
 ## This week's metrics, per project
 

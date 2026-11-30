@@ -44,5 +44,5 @@ Three proposals a week at most.
 ## Rules
 
 - No habit without the owner's approval.
-- You write in the jstack repo only in `preferences.md`, and only an approved line.
+- You write in the state repo only in `preferences.md`, and only an approved line. You never change jstack itself.
 - A habit that contradicts `jstack-core` (safety, protected areas, modes) is rejected outright and reported to the owner.

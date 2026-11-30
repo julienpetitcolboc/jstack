@@ -112,30 +112,45 @@ Instructions refer to model **levels**; you map them to real models in your engi
 
 ## Getting started
 
-1. Use this repo as a template and **keep your copy private**: it will hold your registry and preferences.
-2. Give the folder to your agent engine with something like:
+jstack is installed like any skill pack: you clone it, you don't fork it. Everything personal lives elsewhere.
+
+1. Clone jstack where your agent engine reads skills, or anywhere it can read:
 
    ```
-   Set up jstack from this repo. Stop after each step for my approval:
+   git clone https://github.com/julienpetitcolboc/jstack.git
+   ```
+
+2. Tell your engine:
+
+   ```
+   Set up jstack from this folder. Stop after each step for my approval:
    1. Check you provide the seven requirements in README.md, and list any that are missing.
    2. Create the six agents in agents/*.md. Propose a model for each level. Give the admin token only to the Project Bootstrapper. Show me each configuration before saving it.
    3. Install the skills in skills/. Show me any external skill's content before installing it.
    Then hand over to Chief of Staff for setup.
    ```
 
-3. Chief of Staff runs `jstack-setup`. It checks what it can and asks you, one step at a time, for the rest (creating the GitHub App first).
-4. It reads your GitHub and proposes up to three places to start. Pick one; the Project Bootstrapper brings it up to standard.
-5. Send your first sentence.
+3. Chief of Staff runs `jstack-setup`:
+   - it creates a private **state repo** (`jstack-state`) for your registry and preferences;
+   - it asks five personalization questions, each with a default: language, weekly review time, working hours, default autonomy, quota alerts;
+   - it checks what it can and asks you, one step at a time, for the rest (creating the GitHub App first);
+   - it reads your GitHub and proposes up to three places to start.
+4. Send your first sentence.
+
+To update: `git pull`. Your state repo is never touched by an update.
 
 ## Repository layout
 
 ```
-jstack/
-├── projects.md          registry: setup checklist, settings, one entry per project
-├── preferences.md       habits learned from you, approved by you
+jstack/                  shared, read-only for agents, updated with git pull
 ├── agents/              one instruction file per agent
 ├── routines/            dispatcher, weekly review, nightly maintenance
-└── skills/              one SKILL.md folder per skill
+├── skills/              one SKILL.md folder per skill
+└── templates/           projects.md and preferences.md, copied into your state repo by setup
+
+jstack-state/            private, created by setup, yours alone
+├── projects.md          registry: setup checklist, settings, one entry per project
+└── preferences.md       your settings and the habits jstack learned from you
 ```
 
 | Skill | Used by |

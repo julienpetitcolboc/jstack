@@ -1,5 +1,7 @@
 # Project registry
 
+<!-- Template. jstack-setup copies it into the owner's private state repo; never edit the copy in jstack itself. -->
+
 Read by every agent. Written by the Project Bootstrapper (entries) and Ops (claims, failures, counters, rejected ideas).
 
 ## Setup
@@ -7,7 +9,7 @@ Read by every agent. Written by the Project Bootstrapper (entries) and Ops (clai
 Kept by Chief of Staff (`jstack-setup` skill).
 
 - [ ] jstack's GitHub access
-- [ ] jstack repo (your private copy)
+- [ ] State repo created from these templates
 - [ ] jstack GitHub App created, key in the vault
 - [ ] Agent container checked
 - [ ] Deploy platform up to date, admin protected
@@ -15,9 +17,13 @@ Kept by Chief of Staff (`jstack-setup` skill).
 
 ## Global settings
 
+- Owner: <GitHub handle>
+- Timezone: <timezone>
+- Hours when work may start: 08:00–23:00
+- Default level for personal projects: autopilot
 - Junior Developers in parallel: 2
 - State: active   <!-- "paused" stops everything -->
-- Model quota thresholds: <short window %> · <weekly %>
+- Model quota thresholds: 15% short window · 40% weekly
 - Weekly review: Sunday, 17:00 (audit) and 18:00 (review)
 - Nightly maintenance rotation: <project A>, <project B>
 
