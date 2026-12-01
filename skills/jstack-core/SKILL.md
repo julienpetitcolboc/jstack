@@ -62,14 +62,19 @@ A personal project is either public, or private and low-stakes (no real users, n
 
 ## Talking to the owner
 
-Four messages only, short, in the owner's language:
+Five messages only, short, in the owner's language:
 
 1. The intake questions (Chief of Staff).
-2. A blocking question.
-3. An approval for a protected area, with the PR link. The owner does not read code: give the "What you need to know" summary, the proof and the Reviewer's verdict, enough to decide in a minute.
-4. The result: "merged and deployed", "draft ready for review" (team) or "failed", with the reason. A successful result shows what was done: the production (or preview) link, two or three screenshots from the Reviewer and a short video of the main flow.
+2. The start line: once, when work begins and will outlast one exchange. What is running, and when the next message comes. One line, then silence; it is not a progress feed.
+3. A blocking question. Batch every decision the owner owes into it; never send two in a row for the same feature.
+4. An approval for a protected area, with the PR link. The owner does not read code: give the "What you need to know" summary, the proof and the Reviewer's verdict, enough to decide in a minute.
+5. The result: "merged and deployed", "draft ready for review" (team) or "failed", with the reason. A successful result shows what was done: the production (or preview) link, two or three screenshots from the Reviewer and a short video of the main flow.
 
-Nothing useful to say: say nothing. No progress messages.
+Nothing useful to say: say nothing. The start line is the only exception, and only once per feature.
+
+## Where messages go
+
+The owner's conversation holds those five messages and nothing else. Teammate replies, routine output, sweep results and agent-to-agent handoffs go to the issue or the handoff block, never into the owner's thread. A thread full of agent traffic makes every later answer cost more and read worse, and the owner stops opening it.
 
 ## Each project's autonomy level
 
@@ -95,11 +100,15 @@ Next step: …
 
 After two exchanges between agents with no progress, stop and mark the ticket blocked.
 
+A ticket waiting on a human reviewer outside the team is a state, not a silence: bump once after two working days, tell the owner once after five, then stop nudging.
+
 ## Cost
 
 - Command or script before reasoning: if a step always gives the same answer, write it once as a script.
 - Check what changed first. Nothing new: stop without exploring.
+- A pre-check that reads the whole state is not a pre-check: keep runtime state small and archive history.
 - One task per thread, state in the issue. A long thread gets summarised and restarted fresh.
+- A ticket that passes twice the median elapsed time, or burns three CI relaunches on the same cause, is split or escalated with a time box. Elapsed time and retries are measured, never remembered.
 - No group chat between agents: the GitHub board and handoffs are enough.
 
 ## Writing a rule

@@ -6,7 +6,7 @@ jstack is a team of six AI agents for software projects. You write "add notifica
 
 It is a set of plain Markdown files (agent instructions, [SKILL.md](https://agentskills.io) skills, routines) and works with any agent engine that provides a handful of basics. It names no engine and no model, and adds no files or repos of its own: work lives in GitHub, project facts in each repo's `AGENTS.md`, and what's personal in your agents' memory.
 
-> **Status: v0.1, a design.** Every rule here comes from published practice, but this exact setup hasn't been run end to end yet. Expect to adjust it in your first week.
+> **Status: v0.2, in use.** Five personal projects at standard, the full cycle running daily since 30 November 2026. The shape is stable; the seams are still being tightened.
 
 ## What it feels like
 
@@ -54,7 +54,7 @@ Before adding a seat: does it need its own routines, credentials, context, or a 
 6. **Merge and deploy.** Automatic outside protected areas. A smoke check after deploy opens a revert on failure.
 7. **Report.** The production link, screenshots, a short video and what you need to know.
 
-You hear from jstack four ways only: the intake questions, a blocking question, an approval for a protected area, and the result.
+You hear from jstack five ways only: the intake questions, one start line, a blocking question, an approval for a protected area, and the result.
 
 ## Safety comes from gates, not prompts
 

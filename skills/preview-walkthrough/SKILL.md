@@ -19,15 +19,25 @@ An agent judging its own work always finds it good. So the proof comes from the 
 
 ```
 ## Proof
-| Criterion | Result | Screenshot |
+Commit: <sha> · Build: <preview build id or deployment sha> · Fixture: <test account or seeded data>
+
+| Criterion | Result | Evidence |
 |---|---|---|
-| Given … | OK | link |
-| … | FAILED: <what happens> | link |
+| Given … | PASS | link |
+| Given … | BLOCKED: preview returned 502 | — |
 
 Console: 0 errors. Network: 0 failures.
 ```
 
-5. Personal project: publish the `proof` check (success if every criterion passes). Team project: nothing public; the proof goes into the report to the owner.
+5. Verdict: PASS only when every criterion is PASS. One BLOCKED and the walkthrough is BLOCKED; one FAILED and it fails. Personal project: publish the `proof` check with that verdict. Team project: nothing public; the proof goes into the report to the owner.
+
+## Verdicts
+
+- **PASS**: every criterion was played and observed.
+- **FAILED**: a criterion was played and did not hold.
+- **BLOCKED**: a precondition was missing — no preview, no test account, a selector that no longer exists, a criterion only a picture can confirm. BLOCKED is never PASS, and never inferred from a build, a log or an agent's completion message.
+
+A text-only model never writes PASS for a visual criterion: it marks it BLOCKED (vision) and lets the DOM assertions and the tests decide.
 
 ## Rules
 
