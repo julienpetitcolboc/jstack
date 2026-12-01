@@ -13,6 +13,7 @@ jstack adds no files or repos of its own. Each kind of information lives where i
 |---|---|
 | Agents, skills, routines, hard rules | jstack itself: shared, read-only for agents, updated with `git pull` |
 | Work: tickets, claims, progress, PRs | GitHub: issues, assignees, `status:` labels, branches, PRs |
+| Decisions: what was chosen, why, how to check it | The issue's `## Decisions` block, append-only |
 | Project facts: commands, code areas, protected areas, preview and production URLs | The project's `AGENTS.md` (personal projects), or read live from the team repo (team projects) |
 | The project's level | The repo's auto-merge setting: on means autopilot, off means draft |
 | The owner's settings, habits, default answers, rejected ideas | Chief of Staff's memory |
@@ -102,6 +103,24 @@ After two exchanges between agents with no progress, stop and mark the ticket bl
 
 A ticket waiting on a human reviewer outside the team is a state, not a silence: bump once after two working days, tell the owner once after five, then stop nudging.
 
+## Starting another agent
+
+Every kickoff begins with `Read <jstack>/worker.md before anything else.`, with the absolute path. Then the objective, the ticket and the bar. Nothing else: no transcript, no background, no restatement of this file.
+
+The worker owns its judgment inside that bar. Do not hand it a question for the owner; hand it the decision, or which way to choose when both are acceptable.
+
+## Decisions
+
+Decisions are append-only, in the issue, never only in the conversation. One line each:
+
+```
+- 2026-12-01 · in-app only, no email · no sending service exists · #42
+```
+
+What was chosen, why, how to check it. Never edit or delete a line: a new line supersedes an old one. Workers append when they choose inside their bar, Chief of Staff appends the owner's answers, Ops appends a routine's decision when it changes something.
+
+The handoff and the feature summary quote the decisions; they do not retell the thread.
+
 ## Cost
 
 - Command or script before reasoning: if a step always gives the same answer, write it once as a script.
@@ -109,11 +128,24 @@ A ticket waiting on a human reviewer outside the team is a state, not a silence:
 - A pre-check that reads the whole state is not a pre-check: keep runtime state small and archive history.
 - One task per thread, state in the issue. A long thread gets summarised and restarted fresh.
 - A ticket that passes twice the median elapsed time, or burns three CI relaunches on the same cause, is split or escalated with a time box. Elapsed time and retries are measured, never remembered.
+- Every ticket has a done condition. Time and relaunch counts are alarms, not goals: crossing one triggers a split or an escalation against that condition, never a note in a report.
 - No group chat between agents: the GitHub board and handoffs are enough.
 
 ## Writing a rule
 
 A rule is a general principle, never the story of an incident. "After any layout change, check that no clickable element is covered", not "check the checkout banner because it covered the button on March 4". Test: does the rule make sense to someone who wasn't there?
+
+Text is the last level, not the first. Before writing a rule, try to make the mistake impossible, in this order:
+
+1. **Architecture**: one owner per value, one supported path, the wrong import fails, the old way deleted.
+2. **Types**: the bad state cannot be written.
+3. **A lint or CI check** whose error names the fix.
+4. **A test.**
+5. **Text**, in jstack or the project's `AGENTS.md`, for judgment calls only.
+
+Prove a new check fails on a real past mistake before keeping it, and run it locally and in CI.
+
+Every project's `AGENTS.md` ends with a rule table: each rule, and what enforces it. A rule with nothing in the second column is a wish; Ops counts it as one at the weekly audit.
 
 ## What the owner needs to know
 

@@ -23,7 +23,7 @@ Stack, package manager, test, lint and build commands, current deployment, folde
 | `.github/pull_request_template.md` | Why, What changes, How to verify, Watch out for. |
 | `.github/ISSUE_TEMPLATE/` | Feature, bug. |
 | `CODEOWNERS` | The owner for protected areas, `AGENTS.md`, `.github/`, the test config. |
-| `AGENTS.md` | Under 100 lines: commands, structure, conventions, code areas, protected areas, preview and production URLs. The owner reviews it. This is where every agent reads the project's facts. |
+| `AGENTS.md` | Under 100 lines: commands, structure, conventions, code areas, protected areas, preview and production URLs, and a final rule table pairing each rule with what enforces it (lint, CI check, test, or "text only"). The owner reviews it. This is where every agent reads the project's facts. |
 | `CONTRIBUTING.md` | Branches, commits, labels, how a PR goes. |
 | `renovate.json` | Auto-merge minor updates after 14 days and green CI. |
 | `tests/acceptance/` | Empty folder with a one-line README. |
