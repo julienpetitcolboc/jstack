@@ -1,6 +1,6 @@
 ---
 name: babysit
-description: Drive an open PR to merge-ready without merging it: conflicts, review threads, CI. Used by Ops on the sweep, and by the agent fixing a PR when it is handed back.
+description: "Drive an open PR to merge-ready without merging it: conflicts, review threads, CI. Used by Ops on the sweep, and by the agent fixing a PR when it is handed back."
 ---
 
 # Babysit

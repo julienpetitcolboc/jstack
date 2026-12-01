@@ -51,7 +51,7 @@ Before adding a seat: does it need its own routines, credentials, context, or a 
 3. **Tests first.** The Senior Developer writes acceptance tests that must fail on the current code. CI locks them.
 4. **Code.** The Junior Developer makes them pass without touching them, and runs the done condition. One failure and the Senior Developer takes over; two and you get one question.
 5. **Proof and review.** The Reviewer walks through the preview, attaches screenshots, and reviews in three passes: find, verify, rank.
-6. **Babysit, merge and deploy.** Ops clears conflicts, threads and CI; a conflict is reported, never rebased. Merge is automatic outside protected areas. A smoke check after deploy opens a revert on failure.
+6. **Babysit, merge and deploy.** Ops babysits open PRs (conflicts, threads, CI), merges what is ready and watches the deploy. A conflict is reported, never rebased. Merge is automatic outside protected areas. A smoke check after deploy opens a revert on failure.
 7. **Report.** The production link, screenshots, a short video and what you need to know.
 
 You hear from jstack five ways only: the intake questions, one start line, a blocking question, an approval for a protected area, and the result.

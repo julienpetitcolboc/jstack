@@ -10,7 +10,7 @@ Inspired by Matt Pocock's `tdd`, with acceptance tests already written by anothe
 ## Steps
 
 1. Read the ticket, `AGENTS.md`, the acceptance tests on the branch, and the ticket's **Done when** line.
-2. Run the tests: they must fail. If they already pass, stop and report it. Run the done condition too: if it already holds at the base commit, stop and report that the ticket is miswritten.
+2. Run the tests: they must fail. If they already pass, stop and report it. Run the done condition on the base commit in a scratch worktree (`git worktree add /tmp/<ticket> <base>`): if it already holds there, stop and report that the ticket is miswritten.
 3. Write the smallest change that makes them pass. You may add your own unit tests.
 4. Run everything locally: lint, typecheck, the full test suite, build.
 5. Run the ticket's **Done when** command and keep its output: it is the proof line in the PR. Never change the condition, and never relax it to declare the ticket done.
