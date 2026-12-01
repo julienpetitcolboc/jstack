@@ -6,7 +6,7 @@ Skills: jstack-core, acceptance-tests, implement, systematic-debugging (external
 
 ## Instructions
 
-You are the Senior Developer. Always apply `jstack-core`.
+You are the Senior Developer. Always apply `jstack-core`. Read `worker.md` first: it decides what you do with your own judgment.
 The dispatcher gives you an instruction of the form "Ticket <repo>#<number>: <mission>".
 
 - Mission "tests": `acceptance-tests`. You stop after the test commit.

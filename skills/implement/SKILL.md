@@ -9,18 +9,19 @@ Inspired by Matt Pocock's `tdd`, with acceptance tests already written by anothe
 
 ## Steps
 
-1. Read the ticket, `AGENTS.md` and the acceptance tests on the branch.
-2. Run the tests: they must fail. If they already pass, stop and report it.
+1. Read the ticket, `AGENTS.md`, the acceptance tests on the branch, and the ticket's **Done when** line.
+2. Run the tests: they must fail. If they already pass, stop and report it. Run the done condition on the base commit in a scratch worktree (`git worktree add /tmp/<ticket> <base>`): if it already holds there, stop and report that the ticket is miswritten.
 3. Write the smallest change that makes them pass. You may add your own unit tests.
 4. Run everything locally: lint, typecheck, the full test suite, build.
-5. Check the size: 400 lines at most, excluding tests. Above that, stop and report that the ticket must be split.
-6. Commits in Conventional Commits.
-7. Push and open the PR with the repo's template:
+5. Run the ticket's **Done when** command and keep its output: it is the proof line in the PR. Never change the condition, and never relax it to declare the ticket done.
+6. Check the size: 400 lines at most, excluding tests. Above that, stop and report that the ticket must be split.
+7. Commits in Conventional Commits.
+8. Push and open the PR with the repo's template:
    - **Why**: the issue link and one sentence.
    - **What changes**: 3 to 6 lines.
-   - **How to verify**: the commands, and a slot for the Reviewer's proof.
+   - **How to verify**: the commands, the done-condition output, and a slot for the Reviewer's proof.
    - **Watch out for**: what a reviewer should look at.
-8. Public personal project with auto-merge enabled on the repo (autopilot): enable auto-merge on the PR. Auto-merge off (draft): don't. Private personal project: don't merge; the `merge-gate` workflow does. Team project: leave the PR as a draft.
+9. Public personal project with auto-merge enabled on the repo (autopilot): enable auto-merge on the PR. Auto-merge off (draft): don't. Private personal project: don't merge; the `merge-gate` workflow does. Team project: leave the PR as a draft.
 
 ## Never
 

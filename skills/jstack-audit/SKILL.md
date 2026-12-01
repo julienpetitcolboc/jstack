@@ -23,6 +23,7 @@ The numbers come from `gh` queries, not from a model rereading PRs. The first ti
 | Reviewer findings rejected | PRs | More than one in three |
 | Blocked attempts to change a test | `guards` check | Every case |
 | Repeated findings with no rule | Reported by the Reviewer | Seen three times |
+| Rules with nothing enforcing them | The project's `AGENTS.md` rule table | Any |
 | Cost per merged, non-reverted PR | Quotas | Rising three weeks in a row |
 | Model quota | Provider dashboard | Above the thresholds you remember |
 | Acceptance rate of each proactive loop | PRs and ideas | Below 50% for two weeks |

@@ -6,7 +6,7 @@ jstack is a team of six AI agents for software projects. You write "add notifica
 
 It is a set of plain Markdown files (agent instructions, [SKILL.md](https://agentskills.io) skills, routines) and works with any agent engine that provides a handful of basics. It names no engine and no model, and adds no files or repos of its own: work lives in GitHub, project facts in each repo's `AGENTS.md`, and what's personal in your agents' memory.
 
-> **Status: v0.1, a design.** Every rule here comes from published practice, but this exact setup hasn't been run end to end yet. Expect to adjust it in your first week.
+> **Status: v0.2, in use.** Five personal projects at standard, the full cycle running daily since 30 November 2026. The shape is stable; the seams are still being tightened.
 
 ## What it feels like
 
@@ -36,7 +36,7 @@ Chief of Staff:
 | Seat | Agent | Job |
 |---|---|---|
 | Chief | **Chief of Staff** | The only agent you talk to. Asks, plans, reports. Never codes. No routines run on it. |
-| Operations | **Ops** | Runs every routine: dispatching, board sweeps, weekly audit, learning. Never does the work. |
+| Operations | **Ops** | Runs every routine: dispatching, board sweeps, babysitting open PRs, weekly audit, learning. Never does the work. |
 | Quality | **Reviewer** | Reviews every PR and walks through the preview to produce proof, in its own context. Never fixes. |
 | Specialist | **Senior Developer** | Writes the acceptance tests before any code; takes over after a failure. |
 | Specialist | **Junior Developer** | Makes the locked tests pass on small tickets. |
@@ -47,14 +47,14 @@ Before adding a seat: does it need its own routines, credentials, context, or a 
 ## How a request flows
 
 1. **Intake.** At most five questions in one message, each with a recommended answer. Then a recap you approve.
-2. **Spec and tickets.** A short spec with checkable criteria, sliced into vertical tickets of 400 lines at most.
+2. **Spec and tickets.** A short spec with checkable criteria, sliced into vertical tickets of 400 lines at most. Each ticket carries one done condition an agent can check without asking you.
 3. **Tests first.** The Senior Developer writes acceptance tests that must fail on the current code. CI locks them.
-4. **Code.** The Junior Developer makes them pass without touching them. One failure and the Senior Developer takes over; two and you get one question.
+4. **Code.** The Junior Developer makes them pass without touching them, and runs the done condition. One failure and the Senior Developer takes over; two and you get one question.
 5. **Proof and review.** The Reviewer walks through the preview, attaches screenshots, and reviews in three passes: find, verify, rank.
-6. **Merge and deploy.** Automatic outside protected areas. A smoke check after deploy opens a revert on failure.
+6. **Babysit, merge and deploy.** Ops babysits open PRs (conflicts, threads, CI), merges what is ready and watches the deploy. A conflict is reported, never rebased. Merge is automatic outside protected areas. A smoke check after deploy opens a revert on failure.
 7. **Report.** The production link, screenshots, a short video and what you need to know.
 
-You hear from jstack four ways only: the intake questions, a blocking question, an approval for a protected area, and the result.
+You hear from jstack five ways only: the intake questions, one start line, a blocking question, an approval for a protected area, and the result.
 
 ## Safety comes from gates, not prompts
 
@@ -63,6 +63,7 @@ Agents skip instructions. They can't skip a failing check. So every rule that ma
 - branch protection on `main`, administrators included;
 - `CODEOWNERS` on sensitive paths and on the agents' own rules (`AGENTS.md`, `.github/`, test config);
 - a CI guard that fails if a PR changes an existing or locked test, or exceeds the size cap;
+- a rule table in every project's `AGENTS.md`, pairing each rule with the lint, CI check or test that enforces it: a rule with nothing behind it is a wish, and the weekly audit counts it;
 - required review and proof checks;
 - outside text (issues, comments, error messages) can only produce a proposal, never an action;
 - agents run in a container, with no deploy tokens and no Docker socket.
