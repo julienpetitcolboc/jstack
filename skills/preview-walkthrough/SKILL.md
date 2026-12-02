@@ -29,7 +29,7 @@ Commit: <sha> · Build: <preview build id or deployment sha> · Fixture: <test a
 Console: 0 errors. Network: 0 failures.
 ```
 
-5. Verdict: PASS only when every criterion is PASS. One BLOCKED and the walkthrough is BLOCKED; one FAILED and it fails. Personal project: publish the `proof` check with that verdict. Team project: nothing public; the proof goes into the report to the owner.
+5. Verdict: PASS only when every criterion is PASS. One BLOCKED and the walkthrough is BLOCKED; one FAILED and it fails. Personal project: post the proof as a PR comment tied to the head SHA; there is no proof check. Team project: nothing public; the proof goes into the report to the owner.
 
 ## Verdicts
 

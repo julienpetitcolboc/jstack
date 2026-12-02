@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a PR in three passes (find, verify, rank) and block what's serious. Used by the Reviewer, in CI on personal projects and locally before the push on team projects.
+description: Review a PR in three passes (find, verify, rank) and block what's serious. Used by the Reviewer on every PR and on team-project branches before the push.
 ---
 
 # Review
@@ -45,4 +45,4 @@ Possible fix: <one line>.
 
 Remember your findings per project. When you make one you already made on an earlier PR of the same project, tell Ops. Ops will propose turning it into a lint rule or a test.
 
-Team project: your findings go to the Junior Developer locally, never as a public comment.
+Personal project: post the verdict as a PR comment naming the head SHA; there is no review check. Team project: your findings go to the Junior Developer locally, never as a public comment.
