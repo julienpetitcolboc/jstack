@@ -12,15 +12,15 @@ request -> frame with you -> plan -> code -> review (max 3 rounds) -> PR -> watc
 
 1. **Frame.** The chief of staff talks with you in short spoken sentences, one question at a time, built for a phone or a voice call.
 2. **Plan.** A smart model reads the repo and writes the implementation plan. Skipped for trivial changes.
-3. **Code.** A cheap model implements the plan in its own worktree, runs the project's tests, and opens a draft pull request with your git identity right after the first commit, with `Closes #n` when there is an issue. The draft is marked ready at the end (on a team repo, only after you say go).
+3. **Code.** A cheap model implements the plan in its own worktree, runs the project's tests, and opens a draft pull request with your git identity right after the first commit, with `Closes #n` when there is an issue.
 4. **Review.** A different model reviews the PR in a separate, read-only thread. PASS or FAIL with reasons. After 3 failed rounds it asks you.
-5. **Ship.** Every repo gets a draft PR with no reviewer. Team repos: the draft stays draft until you say go, then it is marked ready and the reviewers you named are requested; never merged by the factory. Personal repos: marked ready after review passes, and merged only when the change is also low risk.
-6. **Watch.** The code thread asks the harness to watch its PR. A failed CI or a merge conflict is fixed by the same thread (2 tries). Review comments are answered on personal repos; on team repos they are summarised for you first.
+5. **Ship.** After review passes, the draft is marked ready. Team and org repos follow the same flow as personal ones: the factory starts the work on its own, then requests reviewers; it never merges and never deploys, because colleagues review first. Personal repos: merged only when the change is also low risk. Night mode, when on, leaves every pull request as a draft: nothing is marked ready and nothing is merged until you validate in the morning.
+6. **Watch.** The code thread asks the harness to watch its PR. A failed CI or a merge conflict is fixed by the same thread (2 tries). Review comments are answered on personal repos; on team or org repos they are summarised for you first.
 7. **Report.** Done or blocked, the PR link, one sentence.
 
 ## Triggers
 
-Besides your own messages, a small script, the [patrol](adapters/patrol.md), wakes the chief of staff when GitHub has something for you: an issue assigned to you, a PR waiting for your review, a mention. It costs nothing while idle. On a clear issue in a personal repo the factory starts by itself; on a team repo it prepares and waits for your go. A review request is prepared read-only and never posted without you.
+Besides your own messages, a small script, the [patrol](adapters/patrol.md), wakes the chief of staff when GitHub has something for you: an issue assigned to you, a PR waiting for your review, a mention. It costs nothing while idle. On a clear issue, in a personal or an org repo, the factory starts by itself (or queues the work); team and org work is never merged. A review request is prepared read-only and never posted without you. Unclear requests, or work that overlaps a colleague's, are summarised for you.
 
 ## Parallelism
 
