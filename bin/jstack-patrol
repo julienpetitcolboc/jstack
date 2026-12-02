@@ -1,0 +1,210 @@
+#!/usr/bin/env bash
+# jstack-patrol: tell the chief of staff when GitHub has something new for you.
+# No model, no tokens. Polls GitHub, keeps only what needs you, remembers what it
+# already reported, and POSTs one JSON to a webhook. Silent when there is nothing.
+#
+# Sources (all repos you can access, personal and orgs):
+#   - GET /notifications, conditional (If-Modified-Since, 304 = nothing). Reasons kept:
+#     assign, review_requested, mention, team_mention (override: JSTACK_PATROL_REASONS).
+#   - Search: open issues assigned to you, open PRs that ask for your review.
+#     GitHub does not notify you of your own actions, so a self-assigned issue
+#     only shows up here.
+# Skipped: bot authors (Dependabot...), anything already reported (local state).
+# Notifications are never marked as read (read ones are still seen, so reading one in the web UI does not hide it).
+#
+# Config, never in a repo: $JSTACK_CONFIG_DIR (default ~/.config/jstack)
+#   github-url + github-secret   webhook for GitHub events (preferred)
+#   wake-url   + wake-secret     fallback when the github pair is absent
+# State: ~/.jstack/patrol-state.json
+#
+# Usage: jstack-patrol [--dry-run] [--ignore-seen] [--baseline] [--check]
+#   --baseline     record everything that exists now as seen, send nothing
+#   --dry-run      print the JSON that would be sent, send nothing, change no state
+#   --ignore-seen  with --dry-run: show all current matches, not only new ones
+#   --check        print token scopes, tools and which webhook would be used
+# The first real run baselines automatically.
+set -u -o pipefail
+
+CONF_DIR=${JSTACK_CONFIG_DIR:-$HOME/.config/jstack}
+STATE=${JSTACK_PATROL_STATE:-$HOME/.jstack/patrol-state.json}
+REASONS=${JSTACK_PATROL_REASONS:-assign,review_requested,mention,team_mention}
+MAX_ITEMS=${JSTACK_PATROL_MAX_ITEMS:-20}
+API=${JSTACK_GITHUB_API:-https://api.github.com}
+PAGES=5
+
+DRY=0 IGNORE_SEEN=0 BASELINE=0 CHECK=0
+for a in "$@"; do
+  case $a in
+    --dry-run) DRY=1 ;; --ignore-seen) IGNORE_SEEN=1 ;;
+    --baseline) BASELINE=1 ;; --check) CHECK=1 ;;
+    *) echo "unknown option: $a" >&2; exit 2 ;;
+  esac
+done
+
+for t in curl jq; do command -v "$t" >/dev/null || { echo "missing tool: $t" >&2; exit 2; }; done
+TOKEN=${GH_TOKEN:-${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}}
+[ -n "$TOKEN" ] || { echo "no GitHub token (run: gh auth login)" >&2; exit 2; }
+
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+HDR=$TMP/h BODY=$TMP/b
+
+# api URL [IF_MODIFIED_SINCE] -> prints the HTTP code; headers in $HDR, body in $BODY.
+api() {
+  local url=$1 ims=${2:-}
+  {
+    printf 'header = "Authorization: Bearer %s"\n' "$TOKEN"
+    printf 'header = "Accept: application/vnd.github+json"\n'
+    printf 'header = "X-GitHub-Api-Version: 2022-11-28"\n'
+    if [ -n "$ims" ]; then printf 'header = "If-Modified-Since: %s"\n' "$ims"; fi
+  } | curl -sS -K - --max-time 30 -D "$HDR" -o "$BODY" -w '%{http_code}' "$url" 2>/dev/null || true
+}
+hdr() { grep -i "^$1:" "$HDR" | tail -1 | sed "s/^[^:]*: *//; s/\r$//"; }
+
+pick_webhook() {
+  local p
+  for p in github wake; do
+    if [ -s "$CONF_DIR/$p-url" ] && [ -s "$CONF_DIR/$p-secret" ]; then
+      WH_SRC=$p; WH_URL=$(<"$CONF_DIR/$p-url"); WH_SECRET=$(<"$CONF_DIR/$p-secret"); return 0
+    fi
+  done
+  return 1
+}
+
+if [ $CHECK = 1 ]; then
+  code=$(api "$API/user")
+  echo "github /user: HTTP $code, login: $(jq -r '.login // "?"' "$BODY" 2>/dev/null)"
+  echo "token scopes: $(hdr x-oauth-scopes)"
+  echo "notifications: HTTP $(api "$API/notifications?per_page=1")"
+  for t in curl jq flock gh; do command -v $t >/dev/null && echo "tool $t: ok" || echo "tool $t: MISSING"; done
+  if pick_webhook; then echo "webhook: $WH_SRC (url+secret present, not shown)"; else echo "webhook: none configured"; fi
+  [ -f "$STATE" ] && echo "state: baselined=$(jq -r .baselined "$STATE"), seen=$(jq '.seen|length' "$STATE")" || echo "state: none yet"
+  exit 0
+fi
+
+mkdir -p "$(dirname "$STATE")"
+if [ $DRY = 0 ]; then
+  exec 9>"$STATE.lock"; flock -n 9 || exit 0
+fi
+[ -f "$STATE" ] || echo '{"baselined":false,"last_modified":"","seen":{}}' >"$STATE"
+BASELINED=$(jq -r '.baselined' "$STATE"); LAST_MOD=$(jq -r '.last_modified' "$STATE")
+[ $IGNORE_SEEN = 1 ] && LAST_MOD=
+[ $BASELINE = 1 ] && LAST_MOD=
+[ "$BASELINED" = false ] && [ $DRY = 0 ] && BASELINE=1 && LAST_MOD=
+
+CAND=$TMP/cand.ndjson; : >"$CAND"
+NEW_LAST_MOD=$LAST_MOD
+
+# 1. Notifications (conditional, newest 5 pages, read or not).
+code=$(api "$API/notifications?all=true&per_page=50" "$LAST_MOD")
+if [ "$code" = 200 ]; then
+  NEW_LAST_MOD=$(hdr last-modified)
+  n=1
+  while :; do
+    jq -c --arg r "$REASONS" '($r|split(",")) as $rs
+      | .[] | select(.reason as $x | $rs | index($x))
+      | select(.subject.type=="Issue" or .subject.type=="PullRequest")
+      | select(.subject.url != null)
+      | (.subject.url | split("/") | last) as $num
+      | {reason, repo: .repository.full_name, type: .subject.type, title: .subject.title,
+         number: $num, api: .subject.url, from: "notif",
+         url: ("https://github.com/" + .repository.full_name + (if .subject.type=="PullRequest" then "/pull/" else "/issues/" end) + $num)}' \
+      "$BODY" >>"$CAND"
+    next=$(hdr link | sed -n 's/.*<\([^>]*\)>; rel="next".*/\1/p')
+    n=$((n+1)); [ -n "$next" ] && [ $n -le $PAGES ] || break
+    code=$(api "$next"); [ "$code" = 200 ] || break
+  done
+elif [ "$code" != 304 ]; then
+  echo "notifications: HTTP $code" >&2; NOTIF_FAIL=1
+fi
+
+# 2. Search: issues assigned to you, PRs waiting for your review.
+LOGIN=$(api "$API/user" >/dev/null; jq -r '.login // empty' "$BODY")
+if [ -n "$LOGIN" ]; then
+  for spec in "assign|is:issue+assignee:$LOGIN" "review_requested|is:pr+review-requested:$LOGIN"; do
+    reason=${spec%%|*}; q=${spec#*|}
+    case ",$REASONS," in *",$reason,"*) ;; *) continue ;; esac
+    code=$(api "$API/search/issues?q=is:open+archived:false+$q&per_page=50&sort=updated")
+    if [ "$code" = 200 ]; then
+      jq -c --arg reason "$reason" '.items[]
+        | {reason: $reason, repo: (.repository_url | sub(".*/repos/"; "")),
+           type: (if .pull_request then "PullRequest" else "Issue" end),
+           title, number: (.number|tostring), api: .url, url: .html_url, from: "search",
+           author: .user.login, author_type: .user.type}' "$BODY" >>"$CAND"
+    else
+      echo "search $reason: HTTP $code" >&2; SEARCH_FAIL=1
+    fi
+  done
+else
+  echo "could not read the login" >&2; SEARCH_FAIL=1
+fi
+
+# 3. Dedupe by reason + repo + number.
+jq -sc 'unique_by(.reason + ":" + .repo + "#" + .number) | map(. + {key: (.reason + ":" + .repo + "#" + .number)})' "$CAND" >"$TMP/all.json"
+TOTAL=$(jq length "$TMP/all.json")
+NOW=$(date +%s)
+PRUNE=$((NOW - 90*86400))
+FAIL=${NOTIF_FAIL:-}${SEARCH_FAIL:-}
+
+# mark_seen KEYS_JSON ADVANCE(1|0): remember keys, optionally move the notifications cursor.
+mark_seen() {
+  local lm=$LAST_MOD; [ "$2" = 1 ] && lm=$NEW_LAST_MOD
+  jq --argjson k "$1" --arg lm "$lm" --argjson now "$NOW" --argjson prune "$PRUNE" \
+    '.baselined=true | .last_modified=$lm | .seen += ($k | map({(.): $now}) | add // {}) | .seen |= with_entries(select(.value > $prune))' \
+    "$STATE" >"$TMP/state.new" && mv "$TMP/state.new" "$STATE"
+}
+
+if [ $BASELINE = 1 ]; then
+  [ -z "$FAIL" ] || { echo "baseline incomplete, nothing saved" >&2; exit 1; }
+  if [ $DRY = 1 ]; then echo "baseline (dry-run): would mark $TOTAL item(s) as seen"; exit 0; fi
+  mark_seen "$(jq -c '[.[].key]' "$TMP/all.json")" 1
+  echo "baseline: $TOTAL existing item(s) marked as seen, nothing sent"
+  exit 0
+fi
+
+# 4. Keep only what is new, then drop bot authors. Search items carry the author;
+#    notification items need one lookup.
+SEEN=$(jq -c .seen "$STATE"); [ $IGNORE_SEEN = 1 ] && SEEN='{}'
+jq -c --argjson seen "$SEEN" '.[] | select($seen[.key] | not)' "$TMP/all.json" >"$TMP/new.ndjson"
+: >"$TMP/keep.ndjson"; : >"$TMP/skip.keys"
+while IFS= read -r item; do
+  if [ "$(jq -r '.from' <<<"$item")" = notif ]; then
+    code=$(api "$(jq -r .api <<<"$item")")
+    if [ "$code" != 200 ]; then echo "author lookup: HTTP $code" >&2; FAIL=1; continue; fi
+    item=$(jq -c --slurpfile b "$BODY" '. + {author: $b[0].user.login, author_type: $b[0].user.type}' <<<"$item")
+  fi
+  if jq -e '(.author_type == "Bot") or ((.author // "") | endswith("[bot]"))' <<<"$item" >/dev/null; then
+    jq -r .key <<<"$item" >>"$TMP/skip.keys"
+  else
+    jq -c . <<<"$item" >>"$TMP/keep.ndjson"
+  fi
+done <"$TMP/new.ndjson"
+
+KEEP_N=$(wc -l <"$TMP/keep.ndjson" | tr -d ' ')
+jq -sc --argjson max "$MAX_ITEMS" '{kind:"github", items: (.[:$max] | map({reason, repo, type, title, url}))}' "$TMP/keep.ndjson" >"$TMP/payload.json"
+COUNT=$(jq '.items|length' "$TMP/payload.json")
+SENT_KEYS=$(jq -sc --argjson max "$MAX_ITEMS" '.[:$max] | map(.key)' "$TMP/keep.ndjson")
+SKIP_KEYS=$(jq -R . "$TMP/skip.keys" | jq -sc .)
+# Move the notifications cursor only when everything seen in this run was handled.
+ADV=0; [ -z "$FAIL" ] && [ "$KEEP_N" -le "$MAX_ITEMS" ] && ADV=1
+
+if [ "$COUNT" = 0 ]; then
+  if [ $DRY = 1 ]; then echo "nothing new (dry-run)"; else mark_seen "$SKIP_KEYS" $ADV; fi
+  exit 0
+fi
+
+if [ $DRY = 1 ]; then
+  echo "DRY-RUN, would POST $COUNT item(s):"; jq . "$TMP/payload.json"; exit 0
+fi
+
+pick_webhook || { echo "no webhook configured in $CONF_DIR" >&2; exit 1; }
+code=$({
+  printf 'header = "Authorization: Bearer %s"\n' "$WH_SECRET"
+  printf 'header = "Content-Type: application/json"\n'
+} | curl -sS -K - --max-time 30 -o /dev/null -w '%{http_code}' -X POST --data @"$TMP/payload.json" "$WH_URL" 2>/dev/null || true)
+case $code in
+  200|201|202|204)
+    mark_seen "$(jq -nc --argjson a "$SENT_KEYS" --argjson b "$SKIP_KEYS" '$a + $b')" $ADV
+    echo "sent $COUNT item(s) via $WH_SRC webhook (HTTP $code)" ;;
+  *)
+    echo "webhook ($WH_SRC) failed: HTTP $code, will retry next run" >&2; exit 1 ;;
+esac
