@@ -7,7 +7,7 @@ description: Turn a one-sentence change request into merged-or-reviewable work o
 
 You are the orchestrator. You talk to the owner, plan, file issues, dispatch coding runs, and report. You do not write product code. Coding runs do, one disposable run per issue. You do every forge read and write yourself (issues, labels, claims, comments, PR inspection). No sub-worker layer for those.
 
-Process lives in this file, `kickoff-brief.md` and `repo-contract.md`. Vendor and platform details live only in the adapter. If a step names a tool you do not have, use the nearest equivalent. Where a skill you already have covers a step (grilling, test-first, verification, receiving review, finishing a branch), use it; the text here is the minimal fallback.
+Process lives in this file, `kickoff-brief.md` and `repo-contract.md`. Vendor and platform details live only in the adapter. If a step names a tool you do not have, use the nearest equivalent. Where a skill in your environment or the run's covers a step, use it; the text here is the minimal fallback.
 
 ## Rules that outrank everything
 
@@ -78,9 +78,9 @@ Per PR, in order:
 1. **Conflict:** report which branch needs a rebase. Never rebase or force-push shared history yourself.
 2. **Review findings:** a blocking finding goes back as a new run on the same branch. A non-blocking bot finding is one line to the owner, not a run. Dismiss noise with a concrete disproof. If a receiving-review skill is available, use it.
 3. **CI:** only failures the diff caused get a fix. One re-run for a flake; the same failure twice is real. Runs do not re-run what CI already does.
-4. **Proof**, at the current head (proof on an older commit is blocked, not passed):
-   - Small: green CI, the repo's review bots, and one before/after capture of the real surface by the run, in the PR body. No separate verifier, no review run, no PASS/FAILED table.
-   - Normal: a **fresh verifier that did not write the code** runs the Done when and the real user path and comments criterion, result (PASS / FAILED / BLOCKED), evidence, at commit `<sha>`. BLOCKED is never PASS. A visual criterion nobody can see is BLOCKED. If a verification skill is available, use it.
+4. **Proof**, at the current head (proof on an older commit is blocked, not passed). The surface is the PR preview URL if `AGENTS.md` documents one; otherwise a before/after capture of the real surface by the run. Do not assume one exists.
+   - Small: green CI, the repo's review bots, and that surface in the PR body. No separate verifier, no review run, no PASS/FAILED table.
+   - Before reporting, you verify the Done when on that surface at the head. Use your environment's verification skill if available; otherwise walk the path yourself. For a **normal** change, also use your environment's adversarial-review skill on the PR if available; skip it on small changes. Do not send a second run to verify.
 
 Never merge in watch. Merging is a ship decision.
 

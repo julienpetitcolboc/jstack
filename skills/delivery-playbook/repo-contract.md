@@ -8,7 +8,7 @@ What the process needs to know about a repo. The answer to every item should alr
 |---|---|---|
 | **Delivery mode**: `pr`, `draft` or `auto` | A "Merging" or "Delivery" section of `AGENTS.md`; an intro line such as "this project is at the draft level" counts | Treat as `pr` |
 | **Deploy method**: what ships `main` and how to see what is live | "Deployment" section of `AGENTS.md`: platform, trigger, production URL, health path | No auto. A PR only |
-| **Verify command**: how to prove a change on the real surface | "Commands" section (`check`, `test`, `build`), a smoke workflow, an acceptance folder, a preview URL | Run the full check commands and say what is unproven |
+| **Verify command**: how to prove a change on the real surface | "Commands" section (`check`, `test`, `build`), a smoke workflow, an acceptance folder, a PR preview URL only if `AGENTS.md` documents one | Run the full check commands and a before/after capture; say what is unproven. Do not assume a preview exists |
 | **Protected areas**: paths that need the owner's ok | "Protected areas" or "Sensitive areas" section, plus `CODEOWNERS` | `AGENTS.md`, `CODEOWNERS`, `.github/`, CI config, test config, lockfiles, migrations, secrets and env files |
 | **Rollback line**: how to undo a bad deploy | "Deployment" section | No auto |
 

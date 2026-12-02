@@ -10,8 +10,8 @@ Personal facts (registered repos, account identifiers, connector account ids) be
 |---|---|
 | Orchestrator | The owner's Grok Bot chat. The playbook is its instruction set. It does forge reads and writes itself through its GitHub connector (or equivalent), as the owner, with no app or bot badge. No sub-worker for them. |
 | Coding run | A Cursor cloud agent launched on the repo URL, one per issue. It opens the branch and PR through its own PR tool. The orchestrator never opens PRs. Small changes: set the launch tool's `model` option to the cheapest model that suits the change (name one only after checking it is available), and write the time budget in the brief. The platform does not enforce the budget; the brief does. |
-| Fresh verifier (normal changes) | The run's own verifier subagent, in a separate context. |
-| Existing skills | If available: Matt Pocock's `grilling` for the grill; pstack `prove-it-works` for proof and `tdd` for test-first; Superpowers `receiving-code-review`, `finishing-a-development-branch`, `executing-plans` (and `test-driven-development`) for review, PR finish and long plans. Orchestrator skills load in the chat. In a cloud agent they load only if the account's plugins or synced skills carry them (unverified for every repo); if not, the brief carries the minimal fallback and nothing is added to the repos. |
+| Orchestrator skills | Load them yourself; do not name them in the run brief. If available: a grilling skill (Matt Pocock's `grilling`) for the grill; pstack `principle-prove-it-works` on the final result before every report (check the real surface, not a log or a self-report); pstack `interrogate` on the PR for **normal** changes only — it fans out four adversaries and is costly, so never on a small change. |
+| Run skills | If available in the run environment: Superpowers `receiving-code-review`, `finishing-a-development-branch`, `executing-plans` (single-session small runs) and `test-driven-development`. The owner may install them on the Cursor account and enable skill sync for cloud agents. Never vendor them into repos. If they do not load in the cloud agent, the brief's fallback stands. |
 | Events | Normal changes only: one orchestrator routine with a GitHub listener limited to CI failed, review changes requested, PR merged. Small changes: none; the run's completion wakes the orchestrator. |
 | Schedule | One cheap poll routine, below. |
 
@@ -24,7 +24,7 @@ Personal facts (registered repos, account identifiers, connector account ids) be
 ## Known limits
 
 - iOS builds need a macOS environment pool. Without one, those repos stay `pr` until a run can verify without a phone.
-- No hosting-platform connector. Deploys are whatever each repo's own push-to-deploy or webhook does; the playbook only needs the smoke check in the repo.
+- No hosting-platform connector. Deploys are whatever each repo's own push-to-deploy or webhook does; the playbook only needs the smoke check in the repo. A PR preview is used only when that repo's `AGENTS.md` documents one; do not assume one exists.
 - Coding runs need the coding-agent platform's own GitHub connection, separate from the orchestrator's connector, and it can expire. Before claiming an issue, verify that a run can start; if a reconnect is needed, ask the owner and leave the issue unclaimed.
 - Never pass a private chat attachment to a coding run. Describe it in the brief.
 - One owner-facing message per beat. Cloud agent run pages (`cursor.com/agents/...`) and other platform URLs never go in owner messages unless asked.
