@@ -44,7 +44,7 @@ review: claudeAgent claude-sonnet-5-5
 max_parallel: 2
 ```
 
-Format: `<role>: <provider> <model> [option=value ...]`, plus one `max_parallel: <n>` line. These are the defaults when the file or a line is missing. Run `setup-jstack` to change them. Keep `review` on a Claude model: only Claude enforces plan mode, which is what makes the review read-only.
+Format: `<role>: <provider> <model> [option=value ...]`, plus one `max_parallel: <n>` line. These are the defaults when the file or a line is missing. Run `setup-jstack` to change them. Prefer a Claude model for `review`. The review runs in default mode; read-only safety is the no-edit prompt plus a SHA and worktree check, not plan mode.
 
 ## Adopt it
 
