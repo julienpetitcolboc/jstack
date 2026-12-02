@@ -146,14 +146,14 @@ Every brief, including later rounds sent with `t3_thread_send`, ends with this s
 
 ```
 Whatever happens, as your very last action, run:
-~/.local/bin/jstack-notify "$T3CODE_THREAD_ID" <role> <status>
+~/.local/bin/jstack-notify "<thread id>" <role> <status>
 ```
 
-Use role `plan`, `code` or `review`, and status `completed`, `failed`, `needs-you` (a decision or a go from Julien is needed), `merged` or `closed` (the watched PR ended). Tell the thread not to print the command's output and never to read `~/.config/jstack/wake-secret`.
+Use role `plan`, `code` or `review`, and status `completed`, `failed`, `needs-you` (a decision or a go from Julien is needed), `merged` or `closed` (the watched PR ended). Tell the thread to check that the command exits 0, and to report a non-zero exit in one line: 2 means the thread id was empty, so the chief of staff was not woken; 3 means the notification was not delivered. Never read `~/.config/jstack/wake-secret`.
 
-`T3CODE_THREAD_ID` is set in the agent's shell on the T3 server (checked 2 Dec 2026). If a launch ever finds it empty, pass the id explicitly: `t3_thread_launch` with no message (idle), then `t3_thread_send` the brief that already contains the `threadId` from the launch result.
+`T3CODE_THREAD_ID` is NOT set for MCP-launched threads (checked 2 Dec 2026), so a brief can never rely on it. Launch the thread idle, with `t3_thread_launch` and no message, then send the brief with `t3_thread_send`; that brief puts the literal `threadId` from the launch result into the notify line.
 
-The script POSTs `{threadId, role, status}` as JSON to a webhook-triggered routine on the chief of staff's platform. The patrol (section 12) uses a webhook too, with a different body: `{"kind":"github","items":[...]}`. A wake that carries `kind: github` is a patrol wake, one with `threadId` is a thread wake. If one routine receives both, branch on that. The URL lives in `~/.config/jstack/wake-url` on the coding machine, and the bearer token in `~/.config/jstack/wake-secret` (mode 600). Never put that URL or token in a repo, a commit, a prompt or a log. The script is silent and non-fatal.
+The script POSTs `{threadId, role, status}` as JSON to a webhook-triggered routine on the chief of staff's platform. The patrol (section 12) uses a webhook too, with a different body: `{"kind":"github","items":[...]}`. A wake that carries `kind: github` is a patrol wake, one with `threadId` is a thread wake. If one routine receives both, branch on that. The URL lives in `~/.config/jstack/wake-url` on the coding machine, and the bearer token in `~/.config/jstack/wake-secret` (mode 600). Never put that URL or token in a repo, a commit, a prompt or a log. The script prints one short line and never the URL or the token. Exit 0 means delivered.
 
 `interactionMode: plan` may refuse the notify call, because Claude can block a non-read-only shell command. Do not drop plan mode just to make the notify run. The fallback below covers a missed notify.
 

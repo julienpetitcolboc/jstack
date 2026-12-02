@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# jstack-notify <threadId> <role> <status>
+# Posts a wake notification to the jstack webhook.
+# URL: ~/.config/jstack/wake-url, bearer token: ~/.config/jstack/wake-secret.
+# Exit codes: 0 delivered, 2 bad or empty thread id (nothing sent), 3 not delivered.
+# Prints one short line, never the URL or the token.
+
+tid="${1:-}"; role="${2:-}"; status="${3:-}"
+if [ -z "$tid" ] || [ -z "$role" ] || [ -z "$status" ]; then
+  echo "notify: missing thread id, role or status (nothing sent)" >&2
+  exit 2
+fi
+cfg="${HOME}/.config/jstack"
+if [ ! -r "$cfg/wake-url" ] || [ ! -r "$cfg/wake-secret" ]; then
+  echo "notify: wake config missing" >&2
+  exit 3
+fi
+out=$(python3 -I -c '
+import json, sys, urllib.request
+cfg, tid, role, status = sys.argv[1:5]
+url = open(cfg + "/wake-url").read().strip()
+token = open(cfg + "/wake-secret").read().strip()
+body = json.dumps({"threadId": tid, "role": role, "status": status}).encode("utf-8")
+req = urllib.request.Request(url, data=body, method="POST", headers={
+    "Authorization": "Bearer " + token, "Content-Type": "application/json"})
+print(urllib.request.urlopen(req, timeout=15).status)
+' "$cfg" "$tid" "$role" "$status" 2>/dev/null)
+case "$out" in
+  2??) echo "notify: delivered ($out)"; exit 0 ;;
+  *)   echo "notify: not delivered" >&2; exit 3 ;;
+esac
