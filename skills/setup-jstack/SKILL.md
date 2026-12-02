@@ -74,4 +74,4 @@ The `code` role is also the safety-net default model of each T3 project the fact
 Say in one sentence that the file is written and applies from the next request. Re-running this skill updates it.
 
 
-The wake notifier (`~/.local/bin/jstack-notify`, plus `~/.config/jstack/wake-url` and `wake-secret`) and the GitHub patrol (`~/.local/bin/jstack-patrol` with its timer, and optionally `github-url` and `github-secret` in the same folder) are one-time installs on the coding machine. This skill does not set them up. Never write a webhook URL or a secret into `models.conf` or any repo.
+The wake notifier (`~/.local/bin/jstack-notify`, plus `~/.config/jstack/wake-url` and `wake-secret`) and the GitHub patrol (`~/.local/bin/jstack-patrol` with its timer, and optionally `github-url` and `github-secret` in the same folder) are one-time installs on the coding machine. This skill does not set them up. The work queue (`~/.jstack/queue.json`) is written by the chief of staff, not by this skill. Never write a webhook URL or a secret into `models.conf`, `queue.json` or any repo.

@@ -12,9 +12,9 @@ request -> frame with you -> plan -> code -> review (max 3 rounds) -> PR -> watc
 
 1. **Frame.** The chief of staff talks with you in short spoken sentences, one question at a time, built for a phone or a voice call.
 2. **Plan.** A smart model reads the repo and writes the implementation plan. Skipped for trivial changes.
-3. **Code.** A cheap model implements the plan in its own worktree, runs the project's tests, and opens the PR with your git identity.
+3. **Code.** A cheap model implements the plan in its own worktree, runs the project's tests, and opens a draft pull request with your git identity right after the first commit, with `Closes #n` when there is an issue. The draft is marked ready at the end (on a team repo, only after you say go).
 4. **Review.** A different model reviews the PR in a separate, read-only thread. PASS or FAIL with reasons. After 3 failed rounds it asks you.
-5. **Ship.** Team repos: PR plus review request, never merged by the factory. Personal repos: merged only when the review passes and the change is low risk.
+5. **Ship.** Every repo gets a draft PR with no reviewer. Team repos: the draft stays draft until you say go, then it is marked ready and the reviewers you named are requested; never merged by the factory. Personal repos: marked ready after review passes, and merged only when the change is also low risk.
 6. **Watch.** The code thread asks the harness to watch its PR. A failed CI or a merge conflict is fixed by the same thread (2 tries). Review comments are answered on personal repos; on team repos they are summarised for you first.
 7. **Report.** Done or blocked, the PR link, one sentence.
 
@@ -24,7 +24,7 @@ Besides your own messages, a small script, the [patrol](adapters/patrol.md), wak
 
 ## Parallelism
 
-At most `max_parallel` code threads at once (default 2), one per repo unless their files are disjoint. The rest wait in `~/.jstack/queue.json`. Merges go one at a time, with an update on the base branch and a new test run after each.
+At most `max_parallel` code threads at once (default 2), and at most one per repository. The rest wait in `~/.jstack/queue.json`. Priority: review requests, then assigned issues, then the rest, oldest first. When a thread finishes, its wake starts the next item, after a freshness check (new comments, a closed or reassigned issue, a colleague's pull request or branch). Items that fail that check are set aside for you. Merges go one at a time, with an update on the base branch and a new test run after each. The file format is in [`adapters/queue.md`](adapters/queue.md).
 
 Invisible by design: no bot or AI trace in commits, PRs or comments, and no GitHub Actions added to your repos.
 
@@ -58,6 +58,7 @@ Format: `<role>: <provider> <model> [option=value ...]`, plus one `max_parallel:
 - [`chat-agent.md`](adapters/chat-agent.md): what a chat agent needs to be the chief of staff (Grok Bot, OpenBot, others).
 - [`t3-code.md`](adapters/t3-code.md): what the coding harness must do, and how T3 Code does it.
 - [`patrol.md`](adapters/patrol.md): the GitHub patrol that wakes the chief of staff (script in [`bin/jstack-patrol`](bin/jstack-patrol)).
+- [`queue.md`](adapters/queue.md): the work queue in `~/.jstack/queue.json` (priority, freshness check, slots).
 
 The skills name no platform beyond T3's tool names, which an adapter can remap. An adapter never changes a rule.
 
