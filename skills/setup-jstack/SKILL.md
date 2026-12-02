@@ -64,3 +64,6 @@ The `code` role is also the safety-net default model of each T3 project the fact
 ### 7. Confirm
 
 Say in one sentence that the file is written and applies from the next request. Re-running this skill updates it.
+
+
+The wake notifier (`~/.local/bin/jstack-notify`, plus `~/.config/jstack/wake-url` and `wake-secret`) is a one-time install on the coding machine. This skill does not set it up. Never write the webhook URL or the secret into `models.conf` or any repo.
