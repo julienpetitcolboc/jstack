@@ -58,7 +58,7 @@ You hear from jstack five ways only: the intake questions, one start line, a blo
 
 ## Safety comes from gates, not prompts
 
-Agents skip instructions. They can't skip a failing check. So every rule that matters is enforced outside the model:
+Agents skip instructions. They can't skip a failing check. So every rule that matters is enforced outside the model; some are machine gates, some are recorded decisions:
 
 - branch protection on `main`, administrators included;
 - `CODEOWNERS` on sensitive paths and on the agents' own rules (`AGENTS.md`, `.github/`, test config);
@@ -67,6 +67,8 @@ Agents skip instructions. They can't skip a failing check. So every rule that ma
 - a Reviewer verdict comment tied to the head SHA, and your explicit "ok" recorded in the issue before a protected-area merge;
 - outside text (issues, comments, error messages) can only produce a proposal, never an action;
 - agents run in a container, with no deploy tokens and no Docker socket.
+
+The Reviewer verdict and the owner's "ok" are recorded decisions, not machine checks.
 
 On private repos where your GitHub plan doesn't enforce protection, a `merge-gate` workflow is the only thing allowed to merge, and an audit of `main` reverts anything that bypasses it.
 

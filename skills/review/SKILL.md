@@ -27,7 +27,7 @@ Prove every finding: cite the line, walk through the case that breaks, or show t
 
 | Severity | Meaning | Effect |
 |---|---|---|
-| Blocking | Proven bug, vulnerability or unmet criterion | Check fails |
+| Blocking | Proven bug, vulnerability or unmet criterion | Blocking comment; the verdict is FAIL |
 | Important | Real risk, fix now | Changes requested |
 | Minor | Style, naming | Comment only |
 
