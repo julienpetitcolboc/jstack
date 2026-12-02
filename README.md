@@ -1,31 +1,29 @@
-# Delivery playbook
+# jstack
 
-A platform-neutral process for turning a one-sentence change request into verified, shipped-or-reviewed work on a git repository.
+A thin, portable way to turn a one-sentence request into a pull request that is ready for review, or merged and deployed.
 
-You talk to an orchestrator. It plans with you, files issues on the repo, dispatches a disposable coding run per issue, watches the pull request and CI, and reports when the work is shipped or ready for review. Coding runs do the product work. The repo's own files (`AGENTS.md`, templates, labels, CI) are the contract. Issues and pull requests are the only state.
+You talk to a chat agent. It reads the repo, plans with you in one message, files one issue, and hands the work to a coding agent. It comes back when the work is done or a question needs you.
 
-## Install
+## Three layers
 
-This is an [Agent Skill](https://agentskills.io). Copy the `skills/delivery-playbook` folder into your agent's skills directory (the path depends on the agent; many look under a user-level or project-level `skills/` folder). The skill's frontmatter tells the agent when to use it.
+1. **Interface:** the [`delivery-playbook`](skills/delivery-playbook/SKILL.md) skill. Read the repo, frame the change, file the issue, hand off, report in three lines.
+2. **Work:** [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s `poteto-mode` on the coding agent. It picks the playbook, opens the pull request, drives CI and review, and proves the change on the real surface.
+3. **Trust:** the repo itself. `AGENTS.md`, CI, a review bot, a preview per pull request when possible, a dev server that runs without secrets.
 
-## Layout
+## Adopt it
 
-```
-README.md
-LICENSE
-skills/delivery-playbook/
-  SKILL.md            process
-  kickoff-brief.md    template for one coding run
-  repo-contract.md    what the process reads from a repo
-adapters/
-  grok-bot-cursor.md  one example adapter
-```
+1. Install pstack in your coding agent and pick a model budget with `/setup-pstack`.
+2. Load `skills/delivery-playbook` in your chat agent.
+3. Add a short Development and Delivery section to each repo's `AGENTS.md` (example in the skill). No mode means pull requests only.
+4. Pick an adapter for your tools.
 
 ## Adapters
 
-The skill names no vendor and no platform. Details such as which chat agent is the orchestrator, which tool starts coding runs, how the forge is authenticated, and how events and schedules are wired live only in an adapter file. An adapter must not change a rule in the playbook.
+- [`grok-bot-cursor.md`](adapters/grok-bot-cursor.md): Grok Bot with Cursor cloud agents and Projects.
+- [`t3-code.md`](adapters/t3-code.md): T3 Code lead and child threads.
+- [`openbot.md`](adapters/openbot.md): the capabilities any other chat agent needs.
 
-To run on a different platform, write a new adapter of the same shape and point the orchestrator at this skill. The file in `adapters/` is one example, not a requirement.
+The skill names no platform. An adapter maps its steps to tools and never changes a rule.
 
 ## License
 
