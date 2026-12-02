@@ -34,12 +34,14 @@ Chief of Staff keeps the owner's settings and habits in its memory and applies t
 
 Work out the project's mode before doing anything: a repo owned by the owner is a personal project; any other repo is a team project.
 
+Every GitHub action uses the owner's personal token; there is no separate bot identity. A PR pushed with it cannot approve itself.
+
 | | Personal project | Team project |
 |---|---|---|
 | Conventions | The standard below | The ones recorded in the project's profile |
 | Tickets taken | `status: ready` | Only those assigned to the owner |
-| PR | Opened by the jstack GitHub App, commits authored by the owner | Draft under the owner's name. The owner marks it ready, the team approves, the owner merges. |
-| Merge | Automatic outside protected areas | Never by jstack |
+| PR | Pushed with the owner's personal token, commits authored by the owner | Draft under the owner's name. The owner marks it ready, the team approves, the owner merges. |
+| Merge | Automatic outside protected areas; a protected area waits for the owner's explicit "ok" in the issue | Never by jstack |
 | Checks | The repo's CI | Locally, in the container, before every push |
 
 A personal project is either public, or private and low-stakes (no real users, no money, no personal data).
@@ -68,7 +70,7 @@ Five messages only, short, in the owner's language:
 1. The intake questions (Chief of Staff).
 2. The start line: once, when work begins and will outlast one exchange. What is running, and when the next message comes. One line, then silence; it is not a progress feed.
 3. A blocking question. Batch every decision the owner owes into it; never send two in a row for the same feature.
-4. An approval for a protected area, with the PR link. The owner does not read code: give the "What you need to know" summary, the proof and the Reviewer's verdict, enough to decide in a minute.
+4. An approval for a protected area, with the PR link. The owner replies "ok" explicitly; the team records it in the issue, checks the head has not moved, and merges with the owner's token. The owner's account cannot approve its own PR. The owner does not read code: give the "What you need to know" summary, the proof and the Reviewer's verdict, enough to decide in a minute.
 5. The result: "merged and deployed", "draft ready for review" (team) or "failed", with the reason. A successful result shows what was done: the production (or preview) link, two or three screenshots from the Reviewer and a short video of the main flow.
 
 Nothing useful to say: say nothing. The start line is the only exception, and only once per feature.
@@ -81,7 +83,7 @@ The owner's conversation holds those five messages and nothing else. Teammate re
 
 Each personal project has a level, set by the repo's auto-merge setting:
 
-- **autopilot** (default): jstack merges and deploys on its own, outside protected areas;
+- **autopilot** (default): jstack merges and deploys on its own, outside protected areas; a protected area waits for the owner's explicit "ok" in the issue;
 - **draft**: jstack prepares the PR and stops; the owner decides.
 
 A project that gains real users, money or personal data drops to draft. Ops notices, Chief of Staff proposes it to the owner, and the Project Bootstrapper turns auto-merge off once the owner agrees.

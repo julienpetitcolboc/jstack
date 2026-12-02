@@ -21,7 +21,7 @@ Check and record:
 | Item | How to check |
 |---|---|
 | jstack's GitHub access | `gh auth status` |
-| jstack GitHub App | `gh api /user/installations` |
+| Personal token permissions | Checked in step 3: Contents RW, Pull requests RW, Issues RW, Metadata R, Actions R, Checks R, Commit statuses R, Workflows RW |
 | Agent container | Ask the Project Bootstrapper: non-root user (`id -u`), no `/var/run/docker.sock`, no deploy token in the environment |
 | Deploy platform up to date | Version from its API if reachable; otherwise ask |
 | Admin access limited to the Project Bootstrapper | Agent configuration |
@@ -44,18 +44,18 @@ Remember the language, the review time and the default level. Pass the hours, th
 
 ## 3. What only the owner can do
 
-One step per message, only if missing. Example for the App:
+One step per message, only if missing. Example for the personal token:
 
 ```
-Step 1/3: Create the jstack GitHub App (5 min)
+Step 1/3: Create your GitHub personal token (5 min)
 
-Why: in your projects, PRs will come from this App, and you'll be able to approve them.
+Why: jstack works with your account, through a personal token; no bot identity can approve for you. Your account cannot approve its own PR; you approve a protected area with an explicit "ok" in the issue.
 
-1. Open https://github.com/settings/apps/new
-2. Name: "jstack-<your handle>". Untick "Webhook active".
-3. Repository permissions: Contents, Pull requests, Issues, Checks: read and write. Nothing else.
-4. Create the App, generate a private key and store it in your agent engine's secrets vault as JSTACK_APP_KEY.
-5. Install the App on "Only select repositories". We'll pick the repos next.
+1. Open https://github.com/settings/personal-access-tokens/new
+2. Name: "jstack-<your handle>".
+3. Repository permissions: Contents: Read and write; Pull requests: Read and write; Issues: Read and write; Metadata: Read; Actions: Read; Checks: Read; Commit statuses: Read; Workflows: Read and write.
+4. Generate the token and store it in your agent engine's secrets vault. Never paste it into jstack, an issue or a message.
+5. Give it access to the repositories jstack will work on.
 
 Reply "done" when it's done.
 ```
@@ -64,7 +64,7 @@ Other possible steps, always one at a time:
 
 - Fix the container if a check fails (user, socket, extra token).
 - Update the deploy platform and put its admin interface behind authentication.
-- Create a fine-grained token in the owner's name, only on the day a first team project arrives.
+- Create a separate fine-grained token in the owner's name for a team project, only on the day it arrives.
 
 ## 4. Propose the first piece of work
 
@@ -89,11 +89,11 @@ Where to start:
 Reply with a number, or name another repo.
 ```
 
-After the choice: install the App on that repo (ask the owner if a click is needed), and start the Project Bootstrapper with the `project-standard` skill. When it's done, offer to handle the first piece of work through the normal cycle.
+After the choice: make sure the token can access that repo (ask the owner if a click is needed), and start the Project Bootstrapper with the `project-standard` skill. When it's done, offer to handle the first piece of work through the normal cycle.
 
 ## Rules
 
 - Never a secret in a message, an issue or your memory. Secrets go in the engine's vault, entered by the owner.
-- You never create an App, a token, an account or a repo yourself during setup.
+- You never create a token, an account or a repo yourself during setup; the owner creates the token.
 - You never write into jstack itself.
 - If the owner doesn't answer, nudge at most once a day.

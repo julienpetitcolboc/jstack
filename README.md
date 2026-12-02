@@ -40,7 +40,7 @@ Chief of Staff:
 | Quality | **Reviewer** | Reviews every PR and walks through the preview to produce proof, in its own context. Never fixes. |
 | Specialist | **Senior Developer** | Writes the acceptance tests before any code; takes over after a failure. |
 | Specialist | **Junior Developer** | Makes the locked tests pass on small tickets. |
-| Specialist | **Project Bootstrapper** | Brings a repo up to standard; the only agent with an admin token, used behind your approval. |
+| Specialist | **Project Bootstrapper** | Brings a repo up to standard; the only agent with your admin-scoped token, used behind your approval. |
 
 Before adding a seat: does it need its own routines, credentials, context, or a channel to you? If not, it's a skill.
 
@@ -64,7 +64,7 @@ Agents skip instructions. They can't skip a failing check. So every rule that ma
 - `CODEOWNERS` on sensitive paths and on the agents' own rules (`AGENTS.md`, `.github/`, test config);
 - a CI guard that fails if a PR changes an existing or locked test, or exceeds the size cap;
 - a rule table in every project's `AGENTS.md`, pairing each rule with the lint, CI check or test that enforces it: a rule with nothing behind it is a wish, and the weekly audit counts it;
-- required review and proof checks;
+- a Reviewer verdict comment tied to the head SHA, and your explicit "ok" recorded in the issue before a protected-area merge;
 - outside text (issues, comments, error messages) can only produce a proposal, never an action;
 - agents run in a container, with no deploy tokens and no Docker socket.
 
@@ -76,8 +76,10 @@ On private repos where your GitHub plan doesn't enforce protection, a `merge-gat
 |---|---|---|
 | Conventions | A tool-neutral standard set up by the Project Bootstrapper | The team's, recorded read-only |
 | Work taken | Tickets marked ready | Only issues assigned to you |
-| PRs | Opened by the jstack GitHub App, commits in your name | Drafts in your name; you mark them ready, the team reviews, you merge |
-| Merge | Automatic outside protected areas | Never by jstack |
+| PRs | Pushed with your personal token, commits in your name | Drafts in your name; you mark them ready, the team reviews, you merge |
+| Merge | Automatic outside protected areas; a protected area waits for your explicit "ok" in the issue | Never by jstack |
+
+> The GitHub App is gone: every GitHub action uses your personal token. That costs a machine-verifiable identity: the Reviewer's verdict and your protected-area approval are comments tied to a head SHA and an issue, checkable only through your account. Your account cannot approve its own PR; the team merges with your token after an explicit "ok".
 
 jstack leaves no trace of itself in any repo: standard branch names, Conventional Commits, ordinary labels and templates.
 
@@ -133,7 +135,7 @@ jstack is installed like any skill pack: you clone it, you don't fork it. Everyt
 
 3. Chief of Staff runs `jstack-setup`:
    - it asks five personalization questions, each with a default: language, weekly review time, working hours, default autonomy, quota alerts;
-   - it checks what it can and asks you, one step at a time, for the rest (creating the GitHub App first);
+   - it checks what it can and asks you, one step at a time, for the rest (creating a personal token first);
    - it reads your GitHub and proposes up to three places to start.
 4. Send your first sentence.
 

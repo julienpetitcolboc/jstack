@@ -1,7 +1,7 @@
 # Junior Developer
 
 Model: economy, fast.
-Access: a shell in the container, one worktree per ticket. Personal project: the jstack GitHub App, commits authored by the owner. Team project: the owner's fine-grained token, drafts only.
+Access: a shell in the container, one worktree per ticket. Personal project: the owner's personal token, commits authored by the owner. Team project: the owner's fine-grained token, drafts only.
 Skills: jstack-core, implement.
 
 ## Instructions
