@@ -8,42 +8,37 @@ Personal facts (registered repos, account identifiers, connector account ids) be
 
 | Playbook role | This setup |
 |---|---|
-| Orchestrator (intake, grill, issues, dispatch, watch, report) | The owner's Grok Bot chat. The playbook is its instruction set. |
-| Coding run | A Cursor cloud agent launched on the repo URL, one per issue. It opens the branch and PR through its own PR tool. The orchestrator never opens PRs itself. |
-| Fresh verifier | A second cloud agent (or the run's own verifier subagent) in a separate context. |
-| Engineering skills | A feature playbook, prove-it-works, and adversarial review, loaded by the run if available. Unverified: that plugin skills load inside a cloud agent for every repo. If not, the kickoff carries the needed steps inline, and nothing is added to the repos. |
-| Forge access (issues, labels, reads) | The owner's GitHub account, via the orchestrator's GitHub connector (or equivalent). Issues and comments created through it must appear as the owner, with no app or bot badge. |
-| Events | Orchestrator routines with GitHub listeners for PR opened / pushed / merged, review, comment, CI passed / failed, issue assigned. |
+| Orchestrator | The owner's Grok Bot chat. The playbook is its instruction set. It does forge reads and writes itself through its GitHub connector (or equivalent), as the owner, with no app or bot badge. No sub-worker for them. |
+| Coding run | A Cursor cloud agent launched on the repo URL, one per issue. It opens the branch and PR through its own PR tool. The orchestrator never opens PRs. Small changes: set the launch tool's `model` option to the cheapest model that suits the change (name one only after checking it is available), and write the time budget in the brief. The platform does not enforce the budget; the brief does. |
+| Fresh verifier (normal changes) | The run's own verifier subagent, in a separate context. |
+| Existing skills | If available: Matt Pocock's `grilling` for the grill; pstack `prove-it-works` for proof and `tdd` for test-first; Superpowers `receiving-code-review`, `finishing-a-development-branch`, `executing-plans` (and `test-driven-development`) for review, PR finish and long plans. Orchestrator skills load in the chat. In a cloud agent they load only if the account's plugins or synced skills carry them (unverified for every repo); if not, the brief carries the minimal fallback and nothing is added to the repos. |
+| Events | Normal changes only: one orchestrator routine with a GitHub listener limited to CI failed, review changes requested, PR merged. Small changes: none; the run's completion wakes the orchestrator. |
 | Schedule | One cheap poll routine, below. |
 
 ## Routines
 
-1. **Ready-issue poll.** Weekday working hours, hourly. One search per registered repo: `is:issue is:open label:"status: ready" no:assignee`. Nothing found: end silently, no report. Found: run Dispatch (playbook section 4). Rationale: this platform has no "label added" or "issue opened" listener, only "issue assigned". An alternative trigger is assigning the issue to a chosen login.
-2. **PR and CI listeners.** On the claimed branch's PR: CI failed, review comment, conflict, CI passed. Each wakes the orchestrator to run the Watch step for that one PR. A routine run cannot see the owner's chat; it reports to the orchestrator and the orchestrator talks to the owner.
+1. **Ready-issue poll.** Weekday working hours, hourly. One search per registered repo: `is:issue is:open label:"status: ready" no:assignee`. Nothing found: end silently. Found: run Dispatch (playbook section 4). Rationale: this platform has no "label added" or "issue opened" listener, only "issue assigned". An alternative trigger is assigning the issue to a chosen login.
+2. **PR and CI listener** (normal changes only, as above). It wakes the orchestrator for that one PR. A routine run cannot see the owner's chat; it reports to the orchestrator, which talks to the owner.
 3. Other owner routines stay out of this adapter.
 
 ## Known limits
 
-- iOS builds need a macOS environment pool. Agents without one cannot build Swift apps, so those repos stay `pr` until a run can verify without a phone.
+- iOS builds need a macOS environment pool. Without one, those repos stay `pr` until a run can verify without a phone.
 - No hosting-platform connector. Deploys are whatever each repo's own push-to-deploy or webhook does; the playbook only needs the smoke check in the repo.
-- Forge operations (issues, labels, reads) go through the orchestrator's GitHub connector. Coding runs need the coding-agent platform's own GitHub connection, which is separate and can expire. Before claiming an issue, verify that a run can start; if a reconnect is needed, ask the owner for it and do not change the issue's status until the run can launch.
-- Never pass a private chat attachment to a sub-worker or coding run. Describe it in the brief instead.
-- One owner-facing message per beat. No "waiting for your answers" follow-ups or duplicate status messages.
-- Cloud agent run pages (`cursor.com/agents/...`) and other platform URLs never go in owner messages unless the owner asks. Links to the repo's issues, PRs and commits are fine.
-- Engineering skills loaded by a cloud agent may write handoff or role notes. The brief tells the run to keep them out of issues and PRs; after each run, scan the issue and PR for such comments and report any to the owner.
-- The forge connector can delete branches and comments. Do it only with the owner's ok.
-- First issue written through the connector: confirm in the UI that it shows as the owner with no app badge. If not, stop and tell the owner; do not work around it.
-- Commits from cloud agents: set `user.name` and `user.email` to the owner's identity in the brief. Check the first PR for a non-owner author or trailer before relying on it.
+- Coding runs need the coding-agent platform's own GitHub connection, separate from the orchestrator's connector, and it can expire. Before claiming an issue, verify that a run can start; if a reconnect is needed, ask the owner and leave the issue unclaimed.
+- Never pass a private chat attachment to a coding run. Describe it in the brief.
+- One owner-facing message per beat. Cloud agent run pages (`cursor.com/agents/...`) and other platform URLs never go in owner messages unless asked.
+- Engineering skills or the platform may add handoff notes, badges or markers to an issue or PR. The final check before the report (playbook section 9) catches them; report any to the owner.
+- The forge connector can delete branches and comments. Only with the owner's ok.
+- First issue written through the connector: confirm in the UI that it shows as the owner with no app badge. If not, stop and tell the owner; do not work around it. Likewise check the first PR for a non-owner author or trailer.
 - Reads of private repos go through the connector. Public files can be read directly.
 
 ## Registered repos
 
-The list of registered repos lives in the orchestrator's private profile, not here. Mode is read from each repo's own `AGENTS.md` at run time.
-
-Promotion to `auto` for any personal repo needs the owner's explicit ok for that repo, after three clean runs there (playbook section 7).
+The list lives in the orchestrator's private profile, not here. Mode is read from each repo's own `AGENTS.md` at run time. Promotion to `auto` needs the owner's explicit ok for that repo after three clean runs there (playbook section 7).
 
 ## Before the first run
 
 1. Start only after the target repo's own contract files are current (the owner's decision).
-2. Branding clean-up in existing repos is a recommendation to the owner only. Do not edit history or files unasked.
+2. Branding clean-up in existing repos is a recommendation only.
 3. First live check: file one real issue with the owner's go, confirm identity and labels, then run one slice end to end in `pr` mode.

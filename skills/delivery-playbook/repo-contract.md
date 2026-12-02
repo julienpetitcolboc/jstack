@@ -22,7 +22,7 @@ Nothing here is new. These are the usual homes.
 | Branches, commits, labels, PR shape | `AGENTS.md` Conventions + `CONTRIBUTING.md` |
 | Issue and PR shape | `.github/ISSUE_TEMPLATE/*`, `.github/pull_request_template.md` |
 | Ready / blocked / decision signals | Labels `status: ready`, `status: in progress`, `status: blocked`, `needs: decision`; `type:`; `priority:` |
-| Done when | A section in the issue template (and in tickets already open); each observable criterion backed by a committed acceptance test |
+| Done when | A section in the issue template (and in tickets already open); tests follow the repo's own policy |
 | Locked tests | `tests/acceptance/<issue>/`, enforced by the existing CI guard |
 | Review routing | `CODEOWNERS` |
 | Post-deploy proof | an existing smoke workflow; incidents as `incident:` issues |
