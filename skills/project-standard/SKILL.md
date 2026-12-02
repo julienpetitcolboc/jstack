@@ -45,14 +45,14 @@ Prepare the exact list of `gh api` calls and present it at the approval step.
 - `.github/workflows/merge-gate.yml`: the only workflow that merges. It requires `ci` and `guards` to be green; the team checks the owner's explicit "ok" in the issue before merging a `CODEOWNERS` path.
 - `.github/workflows/audit-main.yml`: on every push to `main`, checks that the commit came from a PR merged by the gate. Otherwise, opens a revert PR and an alert issue.
 - Both files are added in the step 2 PR.
-- Example: `noelfrc/youtube-extension` is private on GitHub Free; branch protection is impossible, so the merge-gate is the only door. Record that in its `AGENTS.md`.
+- A private repo on GitHub Free has no branch protection; the merge-gate is the only door.
 
 **In both cases:**
 
 - the owner's personal token with the permissions from `jstack-setup`;
 - automatic deployment of `main` and a preview per PR on the project's deploy platform, with both URLs written in `AGENTS.md`.
 
-Apply nothing before the owner's explicit approval. Then verify: a direct push to `main` must be refused.
+Apply nothing before the owner's explicit approval. Then verify: on a public repo, a direct push to `main` is refused; on a private GitHub Free repo, the merge-gate is the only door and `audit-main` must alert on a direct push.
 
 ## 4. Check
 

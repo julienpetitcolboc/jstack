@@ -20,7 +20,7 @@ Check and record:
 
 | Item | How to check |
 |---|---|
-| jstack's GitHub access | `gh auth status` |
+| jstack's GitHub access | `gh api user` through the wrapper; token permissions checked in step 3 |
 | Personal token permissions | Checked in step 3: Contents RW, Pull requests RW, Issues RW, Metadata R, Actions R, Checks R, Commit statuses R, Workflows RW |
 | Agent container | Ask the Project Bootstrapper: non-root user (`id -u`), no `/var/run/docker.sock`, no deploy token in the environment |
 | Deploy platform up to date | Version from its API if reachable; otherwise ask |
@@ -51,13 +51,14 @@ Step 1/3: Create your GitHub personal token (5 min)
 
 Why: jstack works with your account, through a personal token; no bot identity can approve for you. Your account cannot approve its own PR; you approve a protected area with an explicit "ok" in the issue.
 
-1. Open https://github.com/settings/personal-access-tokens/new
+1. Fine-grained: open https://github.com/settings/personal-access-tokens/new
+   Classic: open https://github.com/settings/tokens and select the `repo` and `workflow` scopes.
 2. Name: "jstack-<your handle>".
-3. Repository permissions: Contents: Read and write; Pull requests: Read and write; Issues: Read and write; Metadata: Read; Actions: Read; Checks: Read; Commit statuses: Read; Workflows: Read and write.
+3. Fine-grained permissions: Contents: Read and write; Pull requests: Read and write; Issues: Read and write; Metadata: Read; Actions: Read; Checks: Read; Commit statuses: Read; Workflows: Read and write. (Classic `repo` + `workflow` cover them.)
 4. Generate the token and store it in your agent engine's secrets vault. Never paste it into jstack, an issue or a message.
 5. Give it access to the repositories jstack will work on.
 
-Reply "done" when it's done.
+I will verify the token with `gh api user` before moving on.
 ```
 
 Other possible steps, always one at a time:

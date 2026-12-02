@@ -79,7 +79,7 @@ On private repos where your GitHub plan doesn't enforce protection, a `merge-gat
 | PRs | Pushed with your personal token, commits in your name | Drafts in your name; you mark them ready, the team reviews, you merge |
 | Merge | Automatic outside protected areas; a protected area waits for your explicit "ok" in the issue | Never by jstack |
 
-> The GitHub App is gone: every GitHub action uses your personal token. That costs a machine-verifiable identity: the Reviewer's verdict and your protected-area approval are comments tied to a head SHA and an issue, checkable only through your account. Your account cannot approve its own PR; the team merges with your token after an explicit "ok".
+> The GitHub App is gone: every GitHub action uses your personal token. That costs a machine-verifiable identity: the Reviewer's verdict and your protected-area approval are comments tied to a head SHA and an issue, checkable only through your account. Your account cannot approve its own PR; the team merges a protected area with your token after an explicit "ok".
 
 jstack leaves no trace of itself in any repo: standard branch names, Conventional Commits, ordinary labels and templates.
 

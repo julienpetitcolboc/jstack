@@ -30,7 +30,7 @@ A question that only asks the owner to confirm work you can verify yourself is a
 
 - a deploy, a deletion, or a force-push to a shared branch;
 - a message to someone outside jstack;
-- a protected area, without the owner's explicit approval recorded in the issue or on the pull request;
+- a protected area, without the owner's explicit approval recorded in the issue;
 - a done condition already true at the base commit, or provably unreachable.
 
 Everything else proceeds.
