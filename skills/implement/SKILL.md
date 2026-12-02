@@ -19,9 +19,9 @@ Inspired by Matt Pocock's `tdd`, with acceptance tests already written by anothe
 8. Push and open the PR with the repo's template:
    - **Why**: the issue link and one sentence.
    - **What changes**: 3 to 6 lines.
-   - **How to verify**: the commands, the done-condition output, and a slot for the Reviewer's proof.
+   - **How to verify**: the commands, the done-condition output, and a slot for the Reviewer's proof comment.
    - **Watch out for**: what a reviewer should look at.
-9. Public personal project with auto-merge enabled on the repo (autopilot): enable auto-merge on the PR. Auto-merge off (draft): don't. Private personal project: don't merge; the `merge-gate` workflow does. Team project: leave the PR as a draft.
+9. Auto-merge: on an autopilot personal project, enable it only for a PR outside protected areas. For a protected area, never enable auto-merge before the owner's explicit "ok" in the issue; the team checks the head has not moved, then merges with the owner's token. Draft: don't. Private personal project: the merge-gate workflow merges after the same "ok". Team project: leave the PR as a draft.
 
 ## Never
 
