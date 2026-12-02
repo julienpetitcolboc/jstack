@@ -29,6 +29,9 @@ Personal facts (registered repos, account identifiers, connector account ids) be
 - Forge operations (issues, labels, reads) go through the orchestrator's GitHub connector. Coding runs need the coding-agent platform's own GitHub connection, which is separate and can expire. Before claiming an issue, verify that a run can start; if a reconnect is needed, ask the owner for it and do not change the issue's status until the run can launch.
 - Never pass a private chat attachment to a sub-worker or coding run. Describe it in the brief instead.
 - One owner-facing message per beat. No "waiting for your answers" follow-ups or duplicate status messages.
+- Cloud agent run pages (`cursor.com/agents/...`) and other platform URLs never go in owner messages unless the owner asks. Links to the repo's issues, PRs and commits are fine.
+- Engineering skills loaded by a cloud agent may write handoff or role notes. The brief tells the run to keep them out of issues and PRs; after each run, scan the issue and PR for such comments and report any to the owner.
+- The forge connector can delete branches and comments. Do it only with the owner's ok.
 - First issue written through the connector: confirm in the UI that it shows as the owner with no app badge. If not, stop and tell the owner; do not work around it.
 - Commits from cloud agents: set `user.name` and `user.email` to the owner's identity in the brief. Check the first PR for a non-owner author or trailer before relying on it.
 - Reads of private repos go through the connector. Public files can be read directly.

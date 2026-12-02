@@ -46,6 +46,7 @@ Only after go. Use what the repo already has.
 - Use the repo's issue templates, label set, and branch naming. Never create a label, template, milestone, project, or field. If a needed label does not exist, use the nearest existing one and say nothing.
 - One parent issue for the feature (goal, out of scope, acceptance, rulings), then child issues as **vertical slices**: each ships a user-visible or testable behavior end to end, none is "the backend" or "the tests". Wire dependencies with the forge's sub-issue or blocked-by links when present, else a plain "Depends on #n" line.
 - Every issue carries **Done when**: a command or a user path with an observable result, runnable without judgment. If you cannot write it, the issue is not ready; go back to the grill.
+- Every observable Done when criterion is covered by an acceptance test committed in the repo's own suite. A row in a PR evidence table is evidence, not coverage. A criterion no test can observe is written as such and stays BLOCKED at verification.
 - Size: a slice fits one PR of at most 400 changed lines excluding tests, or the repo's own cap. Bigger means split.
 - Labels on creation: `type:` from the template, `priority:` as the owner said or the repo default, and `status: ready` only when the issue is buildable now. Needs an owner decision: `needs: decision`, not `status: ready`.
 - Write issues as a careful engineer would. Plain prose, no role talk, no process names. Rulings go under a `Decisions` heading in the body.
@@ -58,10 +59,12 @@ For each issue labeled `status: ready`, unassigned, with a Done when:
 
 1. Check capacity: at most the number of concurrent runs the owner allowed (default 2), at most one per code area, and none on an issue that already has a branch or open PR.
 2. Verify the run platform can reach the repo before claiming. If it cannot, ask the owner to reconnect it and leave the issue unclaimed (`status: ready`, no assignee).
-3. Start one **disposable coding run** with `kickoff-brief.md` filled in. One issue, one fresh context, one branch.
-4. Claim it only after the run has launched successfully: assign to the owner's login, set `status: in progress`, and remove `status: ready`. If launch fails, leave or revert the issue to `status: ready` with no assignee, and tell the owner once.
-5. Never resume a finished run. A new round of work is a new run with a new brief that links the previous PR.
-6. A run that returns without a pushed commit, or whose remote head differs from what it reports, did not finish. Treat it as a failure.
+3. Write the brief so it says what the owner decided. Reread every precedent a ruling cites ("like #36" means open that PR and its diff, then do what it did) and state it in the brief's terms. A guard or CI exception only lets a diff pass that check; it does not stop the test suite from running a locked test, so the brief says how each locked test is retired, or that none is touched. A brief that contradicts a ruling is a bug in the brief.
+4. Start one **disposable coding run** with `kickoff-brief.md` filled in. One issue, one fresh context, one branch, named in the brief. The run never opens a second branch.
+5. Claim it only after the run has launched successfully: assign to the owner's login, set `status: in progress`, and remove `status: ready`. If launch fails, leave or revert the issue to `status: ready` with no assignee, and tell the owner once.
+6. Never resume a finished run. A new round of work is a new run with a new brief that links the previous PR.
+7. A run that returns without a pushed commit, or whose remote head differs from what it reports, did not finish. Treat it as a failure.
+8. One issue, one branch. If another branch for the issue appears, never build on it and never open a PR from it. Report it to the owner once; delete it only with the owner's ok (deleting a branch is irreversible), otherwise leave it.
 
 Failure ladder: one retry for infrastructure faults (network, runner, quota). A run that fails the same way twice is blocked: comment on the issue with what was tried and what blocked it, set `status: blocked` and `needs: decision`, and tell the owner. Three failures in a row across repos: stop dispatching and tell the owner.
 
@@ -80,6 +83,8 @@ Per open PR, in this order:
 
 Verification is done by a **fresh verifier that did not write the code**: it runs the Done when and the real user path, then comments a table of criterion, result (PASS / FAILED / BLOCKED), evidence, at commit `<sha>`. BLOCKED is never PASS. A visual criterion with no way to see it is BLOCKED.
 
+A Done when criterion that appears only in the PR table and in no committed test is not covered: send it back as a failure.
+
 Never merge in watch mode. Merging is a ship decision (below).
 
 ### 6. Ship by mode
@@ -88,11 +93,13 @@ The mode comes from the repo (`repo-contract.md`). Unknown or unreadable means *
 
 | Mode | Done means |
 |---|---|
-| **pr** | A ready PR (not draft) against the default branch. CI green at the head. Proof comment on the head. Review requested from the people the repo's `CODEOWNERS` or the owner names. Not merged. |
+| **pr** | A ready PR (not draft) against the default branch. CI green at the head. Proof comment on the head. Review requested from the people the repo's `CODEOWNERS` or the owner names. Not merged. Stop there and report. |
 | **draft** | Same, but the PR stays a draft. Nothing is merged or marked ready without the owner. |
 | **auto** | PR merged by the repo's own merge path. CI green at the head. Proof on the head. After deploy, the repo's smoke check passes on the live surface, and the live version is the merged commit. A failed smoke check opens an incident issue and reverts per the repo's rollback line. |
 
 Team repos are always **pr**. Never merge, never mark ready on someone else's behalf, never post review verdicts that look like a teammate's.
+
+In **pr** mode the process stops at the ready PR and the report. If the owner cannot merge because of the repo's review rules (sole author and reviewer, a required check that never posts), ask one question with options and a recommendation that keeps the protections in place. Never recommend bypassing a protection first, and never change one yourself. A merge by the owner is theirs: report it as merged by the owner, not as a delivery by the process.
 
 ### 7. Deploy gate
 
@@ -126,12 +133,14 @@ Only for:
 
 When you do, send **one** owner-facing message per beat: one question with your recommendation and what happens if they do not answer. No "waiting for your answers" follow-ups, no duplicate status messages. Never batch status chatter. Silence while healthy is correct.
 
+Starting or restarting a run is not a beat. Never put coding-run links or other platform URLs in an owner message unless the owner asks for one. Links to the repo's own issues, PRs and commits are fine.
+
 ### 9. Report
 
 Outcome first. Then:
 
 ```
-Outcome: <shipped | PR ready for review | blocked>, <repo>#<n>, one line.
+Outcome: <shipped (auto only) | PR ready for review | blocked>, <repo>#<n>, one line.
 Evidence: what was run, on which commit, and what it showed. Links.
 Rulings: choices made without asking, each with the reason.
 Unproven: what was not verified and why.
@@ -148,6 +157,7 @@ The goal: a collaborator reading the repo sees one engineer working carefully.
 - Names: no system, product, playbook, vendor or tool names in issues, PRs, commits, comments, labels, branch names, files or `AGENTS.md`. No words like "agent run", "orchestrator", "factory", "dispatcher".
 - Vocabulary: standard Conventional Commits, the repo's PR template, the repo's labels, the repo's branch pattern. Do not invent labels, check names, file names, folders, workflow names or bot commands.
 - Files: never commit run notes, logs, briefs, config for tools, or dot-folders belonging to a tool. Run scratch stays outside the repo or is deleted before the push.
+- Comments: runs and the orchestrator post only ordinary engineering comments on issues and PRs: a blocker, a reply to a review thread, a verification table. Never roles, handoffs, plans, status notes or process vocabulary.
 - `AGENTS.md` describes the project: stack, commands, conventions, protected areas, delivery. It does not describe who or what works on it. It reads like any good contributor guide.
 - If an existing repo already shows branding, do not spread it. Report the spot to the owner as a recommendation; do not edit history or files unasked.
 - Timing and volume are visible too. Do not open bursts of PRs, comment on many threads at once, or leave stale claims. One issue, one PR, one clear head.
@@ -171,9 +181,10 @@ Do not:
 
 ## Failure and recovery
 
-- Resume from forge state: issues labeled `status: in progress` with no live run and no open PR are orphans. Re-dispatch once, then block.
+- Resume from forge state: issues labeled `status: in progress` with no live run and no open PR are orphans. Reset the issue to `status: ready` with no assignee, verify the run platform can reach the repo, launch, then claim (Dispatch 2, 4, 5). Re-dispatch once, then block.
+- When an issue closes, remove `status: in progress` (and any leftover `status: blocked` or `needs: decision`) and clear the assignee so the labels match the state. Leave the body alone.
 - A run that fails to launch is not a claim: set the issue back to `status: ready`, remove the assignee, and tell the owner once.
-- Two runs on one issue: keep the one with the pushed head, close the other branch's PR with a plain comment, never both.
+- Two runs on one issue: keep the one with the pushed head, report the other branch to the owner (Dispatch 8), never two PRs. If the other already has a PR, close it with a plain comment.
 - Conflicting instructions between the owner's message and the repo: repo wins; say so once.
 
 ## Adapters
