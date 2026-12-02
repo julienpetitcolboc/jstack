@@ -26,6 +26,9 @@ Personal facts (registered repos, account identifiers, connector account ids) be
 
 - iOS builds need a macOS environment pool. Agents without one cannot build Swift apps, so those repos stay `pr` until a run can verify without a phone.
 - No hosting-platform connector. Deploys are whatever each repo's own push-to-deploy or webhook does; the playbook only needs the smoke check in the repo.
+- Forge operations (issues, labels, reads) go through the orchestrator's GitHub connector. Coding runs need the coding-agent platform's own GitHub connection, which is separate and can expire. Before claiming an issue, verify that a run can start; if a reconnect is needed, ask the owner for it and do not change the issue's status until the run can launch.
+- Never pass a private chat attachment to a sub-worker or coding run. Describe it in the brief instead.
+- One owner-facing message per beat. No "waiting for your answers" follow-ups or duplicate status messages.
 - First issue written through the connector: confirm in the UI that it shows as the owner with no app badge. If not, stop and tell the owner; do not work around it.
 - Commits from cloud agents: set `user.name` and `user.email` to the owner's identity in the brief. Check the first PR for a non-owner author or trailer before relying on it.
 - Reads of private repos go through the connector. Public files can be read directly.

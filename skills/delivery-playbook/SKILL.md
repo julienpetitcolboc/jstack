@@ -34,11 +34,10 @@ request -> facts -> grill -> go -> issues -> dispatch -> verify -> ship by mode 
 Goal: reach a shared plan with the fewest owner words.
 
 - Build the **frontier**: every open decision that changes what gets built, ordered so that earlier answers settle later ones. Decisions only, not facts. Look facts up.
-- Send the whole frontier that is currently askable in **one numbered message**. Each item: the question, your **recommended answer**, one line of why. The owner can reply "ok to all" or correct by number.
-- After the reply, update the frontier. New decisions that the answers opened go in a next numbered round. Stop when the frontier is empty.
-- Skip a question when a repo rule, an existing pattern, or a reversible default decides it. Record the default as a ruling instead.
+- Skip a question when a repo rule, an existing pattern, or a reversible default already in place decides it (for example keeping an existing `mailto:` link). State those as **rulings in the plan**, not as questions.
 - Never ask about implementation detail the run can settle with a test or a prototype.
-- End by restating the plan in five lines at most: goal, out of scope, how it will be proven, mode, protected areas touched. Then wait for an explicit **go**. No work starts before it. Silence is not a go.
+- Send, in **one numbered message**: the currently askable frontier (each item: the question, your **recommended answer**, one line of why), a short plan of five lines at most (goal, out of scope, how it will be proven, mode, protected areas touched, plus the rulings), and a request to go. The owner can reply "ok to all", "I follow your recos", "go", or correct by number. That single reply is the go: move straight to issue creation and dispatch. No separate confirmation round. Silence is not a go.
+- After the reply, if new decisions opened, send a next numbered round in the same shape. Stop when the frontier is empty and a go has been given. No work starts before go.
 
 ### 3. File issues
 
@@ -58,10 +57,11 @@ Only after go. Use what the repo already has.
 For each issue labeled `status: ready`, unassigned, with a Done when:
 
 1. Check capacity: at most the number of concurrent runs the owner allowed (default 2), at most one per code area, and none on an issue that already has a branch or open PR.
-2. Claim it: assign to the owner's login and set `status: in progress`. Remove `status: ready`.
+2. Verify the run platform can reach the repo before claiming. If it cannot, ask the owner to reconnect it and leave the issue unclaimed (`status: ready`, no assignee).
 3. Start one **disposable coding run** with `kickoff-brief.md` filled in. One issue, one fresh context, one branch.
-4. Never resume a finished run. A new round of work is a new run with a new brief that links the previous PR.
-5. A run that returns without a pushed commit, or whose remote head differs from what it reports, did not finish. Treat it as a failure.
+4. Claim it only after the run has launched successfully: assign to the owner's login, set `status: in progress`, and remove `status: ready`. If launch fails, leave or revert the issue to `status: ready` with no assignee, and tell the owner once.
+5. Never resume a finished run. A new round of work is a new run with a new brief that links the previous PR.
+6. A run that returns without a pushed commit, or whose remote head differs from what it reports, did not finish. Treat it as a failure.
 
 Failure ladder: one retry for infrastructure faults (network, runner, quota). A run that fails the same way twice is blocked: comment on the issue with what was tried and what blocked it, set `status: blocked` and `needs: decision`, and tell the owner. Three failures in a row across repos: stop dispatching and tell the owner.
 
@@ -124,7 +124,7 @@ Only for:
 - the **same failure three times**,
 - the final report.
 
-When you do, send **one** question with your recommendation and what happens if they do not answer. Never batch status chatter. Silence while healthy is correct.
+When you do, send **one** owner-facing message per beat: one question with your recommendation and what happens if they do not answer. No "waiting for your answers" follow-ups, no duplicate status messages. Never batch status chatter. Silence while healthy is correct.
 
 ### 9. Report
 
@@ -172,6 +172,7 @@ Do not:
 ## Failure and recovery
 
 - Resume from forge state: issues labeled `status: in progress` with no live run and no open PR are orphans. Re-dispatch once, then block.
+- A run that fails to launch is not a claim: set the issue back to `status: ready`, remove the assignee, and tell the owner once.
 - Two runs on one issue: keep the one with the pushed head, close the other branch's PR with a plain comment, never both.
 - Conflicting instructions between the owner's message and the repo: repo wins; say so once.
 
