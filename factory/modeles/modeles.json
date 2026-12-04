@@ -1,0 +1,80 @@
+{
+ "max_age_heures": 6,
+ "abonnements_actifs": {
+  "claudeAgent": {
+   "prix": 20,
+   "valeur_api_mois": 709,
+   "source": "exemple : à recalibrer",
+   "option_effort": "effort",
+   "modeles": {
+    "claude-opus-5-5": "claude-opus-5-5",
+    "claude-sonnet-5-5": "claude-sonnet-5-5",
+    "claude-haiku-5-5": "claude-haiku-5-5"
+   },
+   "efforts": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+   ]
+  },
+  "opencode": {
+   "prix": 10,
+   "valeur_api_mois": "go",
+   "source": "plafond officiel Go par modèle",
+   "option_effort": "variant",
+   "modeles": {
+    "opencode-go/deepseek-v4.1-flash": "deepseek-v4-1-flash-1017",
+    "opencode-go/glm-5.4": "glm-5-4",
+    "opencode-go/minimax-m4": "minimax-m4"
+   },
+   "efforts": [
+    "low",
+    "high",
+    "max"
+   ]
+  },
+  "cursor": {
+   "prix": 20,
+   "valeur_api_mois": 20,
+   "source": "exemple : à vérifier",
+   "option_effort": "reasoning_effort (Grok 4.6 : effort)",
+   "modeles": {
+    "grok-4.7": "grok-4-7",
+    "grok-4.6": "grok-4-6",
+    "composer-2.5": "composer-2-5"
+   },
+   "efforts": [
+    "low",
+    "medium",
+    "high",
+    "xhigh"
+   ]
+  }
+ },
+ "max_part_du_mois": 0.05,
+ "poids_roles": {
+  "orchestrateur": 2,
+  "code": 1,
+  "relecture": 1,
+  "chef_de_chantier": 1,
+  "planification_decision": 0.5
+ },
+ "part_fixe": 0.3,
+ "cible_pct": 95,
+ "orchestrateur": {
+  "fournisseur": "claudeAgent",
+  "modeles": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-5",
+   "claude-opus-5-5"
+  ],
+  "note": "Orchestrateur : Haiku, Sonnet ou Opus, choisi automatiquement sous le plafond de quota."
+ },
+ "reference_passee": {
+  "claudeAgent": 0.25,
+  "opencode": 0.33,
+  "cursor": 0.1
+ }
+}
